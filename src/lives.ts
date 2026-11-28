@@ -174,7 +174,7 @@ export class NineLives {
     return event;
   }
 
-  /** Narrativa del altar. */
+  /** Narrativa de la guarida. */
   static narrative(e: LifeEvent): string {
     const filed = e.name ? ` It is filed as "${e.name}".` : "";
     switch (e.kind) {

@@ -6,7 +6,7 @@
  * despierta recordando cada regalo, cada vida gastada y cada caricia.
  *
  * Las escrituras van a un archivo temporal y luego se renombran: si el Sprite
- * se apaga a mitad de una nahualada, el acta sigue legible.
+ * se apaga a mitad de una restauración, el acta sigue legible.
  */
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -21,7 +21,7 @@ export interface LifeEvent {
   at: string;
   reason: string;
   checkpointIds?: string[];
-  /** Estado del gato en ese momento, para narrarlo en el altar. */
+  /** Estado del gato en ese momento, para narrarlo en la guarida. */
   kills?: number;
   gift?: string;
   /** El nombre con que el acta archiva el incidente ("the leaf incident"). */
@@ -106,7 +106,7 @@ export class Memory {
   constructor(
     private readonly file: string,
     private readonly fallbackName = "Gatanás The Michi",
-    private readonly altarCapacity = 200,
+    private readonly lairCapacity = 200,
     private readonly lives = 9,
   ) {}
 
@@ -177,8 +177,8 @@ export class Memory {
 
   addGift(gift: Gift): void {
     this.data.gifts.unshift(gift);
-    if (this.data.gifts.length > this.altarCapacity) {
-      this.data.gifts.length = this.altarCapacity;
+    if (this.data.gifts.length > this.lairCapacity) {
+      this.data.gifts.length = this.lairCapacity;
     }
   }
 

@@ -19,16 +19,16 @@ real environment.
 | `dev` | `node --experimental-strip-types src/main.ts` | Run without compiling (Node ≥ 22.6). |
 | `test` | `tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js` | Before every deploy. |
 | `hunt` | `node dist/cli.js hunt` | A manual hunt. |
-| `altar` | `node dist/cli.js altar` | Summary of the acta in the terminal. |
+| `lair` | `node dist/cli.js lair` | Summary of the acta in the terminal. |
 | `lives` | `node dist/cli.js lives` | Lives and checkpoints. |
 | `meow` | `node dist/cli.js meow` | Talk to the cat from the terminal. |
-| `revive` | `node dist/cli.js revive` | Knock everything off the table and revive (CLI alias: `nahualada`). |
+| `revive` | `node dist/cli.js revive` | Knock everything off the table and revive. |
 
 The CLI takes more orders than the npm scripts: `churus` gives the cat a
 churu — when the service is up it POSTs to the local API at
 `http://127.0.0.1:8080/api/churus`, so a single owner writes the acta and
 the counter can't be clobbered; otherwise it writes the acta directly —
-and `guarida` is an alias of the summary command (`altar` still works).
+and `guarida` is an alias of the summary command.
 The summary line now also reports the churus count.
 
 For local development without touching the real acta:
@@ -57,8 +57,8 @@ published source of truth is the Sprite's working tree.
 ## 5. On the Sprite's terminal
 
 `scripts/sprite-shims.sh` (invoked by the deploy) installs the cat's bare
-commands on the Sprite's PATH: `gatanas`, `hunt`, `altar`/`guarida`,
-`lives`, `meow`, `churus`, `revive` (alias `nahualada`). From
+commands on the Sprite's PATH: `gatanas`, `hunt`, `lair`/`guarida`,
+`lives`, `meow`, `churus`, `revive`. From
 `sprite console` you don't even need `cd` or `node dist/cli.js`.
 
 ### From your machine: the `sprite` CLI
@@ -67,7 +67,7 @@ Outside the Sprite, the official CLI talks to the control plane:
 
 ```bash
 sprite console -s gatanas-the-michi         # interactive shell inside the Sprite
-sprite exec -s gatanas-the-michi --no-stdin -- altar   # one command, prints and exits
+sprite exec -s gatanas-the-michi --no-stdin -- lair   # one command, prints and exits
 sprite exec -s gatanas-the-michi --tty -- bash         # detachable TTY (Ctrl+\ lets go without killing)
 sprite info -s gatanas-the-michi            # state, URL, labels
 sprite proxy 8080 -s gatanas-the-michi      # the lair at http://localhost:8080
@@ -94,7 +94,7 @@ sprite exec -s gatanas-the-michi --no-stdin -- \
   find /tmp -type f -mtime +1 -print -delete
 
 # complex remote command (pipes, &&): wrapped in bash -c
-sprite exec -s gatanas-the-michi --no-stdin -- bash -c 'altar && meow "prrrr"'
+sprite exec -s gatanas-the-michi --no-stdin -- bash -c 'lair && meow "prrrr"'
 ```
 
 Rule of thumb: the prompt gives away where you're running —

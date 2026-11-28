@@ -2,7 +2,7 @@
  * El motor de cacería.
  *
  * Una ronda de cacería es: abrir los ojos (collect), oler lo encontrado
- * (diet), dejar el regalo (narrate) y archivarlo en el altar (memory). Todo
+ * (diet), dejar el regalo (narrate) y archivarlo en la guarida (memory). Todo
  * es determinista salvo la voz: por eso `HuntEngine` recibe sus colaboradores
  * por constructor y las pruebas le inyectan dobles.
  *

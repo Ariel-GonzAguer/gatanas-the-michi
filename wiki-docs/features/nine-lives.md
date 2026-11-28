@@ -56,7 +56,7 @@ spendLife(reason)
 | `src/habitat.ts` | `SpritesApi.createCheckpoint` / `restoreCheckpoint` (control plane, `SPRITES_TOKEN`). |
 | `src/memory.ts` | `checkpoints: CheckpointRef[]`, `lifeEvents: LifeEvent[]`, `livesRemaining`. |
 | `src/scheduler.ts` | Revive window when waking up from a restoration. |
-| `src/altar-server.ts` | `POST /api/revive` (alias `/api/nahualada`), `GET /api/lives`. |
+| `src/lair-server.ts` | `POST /api/revive`, `GET /api/lives`. |
 | `src/cli.ts` | `node dist/cli.js revive` / `lives`. |
 
 ## API / Public interface

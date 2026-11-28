@@ -1,7 +1,7 @@
 /**
  * Las nueve vidas de Gatanás.
  *
- * Lo que aquí se prueba es el contrato que el altar promete: las vidas bajan
+ * Lo que aquí se prueba es el contrato que la guarida promete: las vidas bajan
  * por las razones correctas, no bajan más de la cuenta y el gato no revive si
  * no le quedan.
  */

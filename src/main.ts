@@ -5,10 +5,10 @@
  *  1. lee su acta del disco,
  *  2. pregunta al gateway si lo reconoce (si no, caza sin voz),
  *  3. enciende el pulso (cacería, vigilia, rumia),
- *  4. sirve el altar en el puerto 8080.
+ *  4. sirve la guarida en el puerto 8080.
  */
 import path from "node:path";
-import { createServer } from "./altar-server.js";
+import { createServer } from "./lair-server.js";
 import { realCensus } from "./census.js";
 import { loadConfig } from "./config.js";
 import { SpritesApi, Voice } from "./habitat.js";
@@ -28,7 +28,7 @@ async function main(): Promise<void> {
   const cfg = loadConfig();
   const token = process.env.SPRITES_TOKEN?.trim() || null;
 
-  const memory = new Memory(path.join(cfg.home, "memory.json"), cfg.name, cfg.altarCapacity, cfg.lives);
+  const memory = new Memory(path.join(cfg.home, "memory.json"), cfg.name, cfg.lairCapacity, cfg.lives);
   await memory.load();
   log(`acta at ${memory.path} · ${memory.state.gifts.length} gifts · ${memory.state.livesRemaining} lives`);
 

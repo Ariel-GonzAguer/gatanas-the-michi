@@ -53,8 +53,8 @@ export interface GatanasConfig {
   restartableHosts: string[];
   /** Número de vidas: cuántos checkpoints puede gastar. */
   lives: number;
-  /** Cuántos regalos se guardan en el altar. */
-  altarCapacity: number;
+  /** Cuántos regalos se guardan en la guarida. */
+  lairCapacity: number;
   /** Presupuesto diario de tokens de OpenRouter (0 = sin límite). */
   dailyTokenBudget: number;
   /** Y un tope de gasto más honesto: cuidamos los 6.66 USD de la API. */
@@ -102,7 +102,7 @@ export function loadConfig(overrides: Partial<GatanasConfig> = {}): GatanasConfi
       .map((s) => s.trim())
       .filter(Boolean),
     lives: num("GATANAS_LIVES", 9),
-    altarCapacity: num("GATANAS_ALTAR_CAPACITY", 200),
+    lairCapacity: num("GATANAS_LAIR_CAPACITY", 200),
     dailyTokenBudget: num("GATANAS_DAILY_TOKEN_BUDGET", 40_000),
     dailyBudgetUsd: num("GATANAS_DAILY_BUDGET_USD", 0.5),
     demoMode,

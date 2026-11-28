@@ -3,8 +3,8 @@
 #
 # Uso (dentro del Sprite):  bash scripts/sprite-shims.sh
 # Después, en cualquier shell del Sprite funcionan:
-#   gatanas altar · hunt · lives · meow "texto" · revive
-# y también a secas:        altar · hunt · lives · meow · revive
+#   gatanas lair · hunt · lives · meow "texto" · revive
+# y también a secas:        lair · hunt · lives · meow · revive
 set -euo pipefail
 
 DIR="${GATANAS_DIR:-/home/sprite/gatanas-the-michi}"
@@ -27,12 +27,12 @@ $SUDO tee "$BIN/gatanas" >/dev/null <<EOF
 exec node $DIR/dist/cli.js "\$@"
 EOF
 
-for cmd in hunt lair altar guarida lives meow churus revive nahualada; do
+for cmd in hunt lair guarida lives meow churus revive; do
   $SUDO tee "$BIN/$cmd" >/dev/null <<EOF
 #!/bin/sh
 exec gatanas $cmd "\$@"
 EOF
 done
 
-$SUDO chmod 755 "$BIN/gatanas" "$BIN/hunt" "$BIN/lair" "$BIN/altar" "$BIN/guarida" "$BIN/lives" "$BIN/meow" "$BIN/churus" "$BIN/revive" "$BIN/nahualada"
-echo "listo: gatanas, hunt, lair/altar/guarida, lives, meow, churus, revive (alias nahualada)"
+$SUDO chmod 755 "$BIN/gatanas" "$BIN/hunt" "$BIN/lair" "$BIN/guarida" "$BIN/lives" "$BIN/meow" "$BIN/churus" "$BIN/revive"
+echo "listo: gatanas, hunt, lair/guarida, lives, meow, churus, revive"

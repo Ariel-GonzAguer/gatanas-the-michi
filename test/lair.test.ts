@@ -1,5 +1,5 @@
 /**
- * El altar y el servidor, probados contra un acta real en un directorio
+ * La guarida y el servidor, probados contra un acta real en un directorio
  * temporal y un puerto efímero.
  */
 import { test } from "node:test";
@@ -8,8 +8,8 @@ import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { AddressInfo } from "node:net";
-import { CAT_TAXES, createServer } from "../src/altar-server.js";
-import { altarHtml } from "../src/altar.js";
+import { CAT_TAXES, createServer } from "../src/lair-server.js";
+import { lairHtml } from "../src/lair.js";
 import { loadConfig } from "../src/config.js";
 import { NineLives } from "../src/lives.js";
 import { Memory } from "../src/memory.js";
@@ -43,9 +43,9 @@ async function boot(overrides: Partial<Parameters<typeof createServer>[0]> = {})
   const lives = new NineLives(cfg, memory, null);
   const fakeScheduler = {
     isAlive: () => true,
-    inNahualada: false,
+    inRestoration: false,
     huntNow: async () => ({ ran: true, gifts: [], found: 0, tokens: 0, usd: 0, patrols: [] }),
-    performNahualada: async () => "I threw myself",
+    performRevival: async () => "I threw myself",
   } as unknown as Scheduler;
   const server = createServer({
     cfg,
@@ -126,8 +126,6 @@ test("the lair is served at / and /guarida, with chat feedback, churus and how-i
       assert.match(html, /\.catface\{[^}]*text-align:left/);
       assert.ok(html.includes('<pre class="art" aria-hidden="true">'));
       assert.ok(!html.includes('<div class="catface"'));
-      assert.ok(!html.includes('class="altar"'));
-      assert.ok(!/el altar/i.test(html));
     }
   } finally {
     server.close();
@@ -294,7 +292,7 @@ test("the census and the journal answer with real-shaped data", async () => {
 });
 
 test("the lair HTML-escapes the narration (no injection from the model)", () => {
-  const html = altarHtml({
+  const html = lairHtml({
     name: "Gatanás",
     alive: true,
     awake: true,
@@ -390,7 +388,7 @@ test("the paperwork section files routine, census, lives and the journal", () =>
     spentUsd: 0,
     giftedKeys: {},
   };
-  const html = altarHtml({
+  const html = lairHtml({
     name: "Gatanás",
     alive: true,
     awake: false, // dormido: la burbuja debe soñar con la presa real
@@ -434,7 +432,7 @@ test("the paperwork section files routine, census, lives and the journal", () =>
   // Los sueños: dormido, la burbuja sueña con la presa real de la noche.
   assert.match(html, /dreaming of the GPU\. it has more pins in there\./);
   // Sin censo (ps mordido), el escritorio lo dice sin inventarse números.
-  const htmlNoCensus = altarHtml({
+  const htmlNoCensus = lairHtml({
     name: "Gatanás",
     alive: true,
     awake: true,

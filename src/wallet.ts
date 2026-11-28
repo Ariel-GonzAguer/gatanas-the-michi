@@ -78,7 +78,7 @@ export class Wallet {
     if (tokens > 0) this.memory.recordTokens(tokens);
   }
 
-  /** Narrativa del monedero para el altar. */
+  /** Narrativa del monedero para la guarida. */
   static mood(s: WalletState): string {
     const left = s.capUsd - s.spentUsd;
     if (left < 1) return "Gatanás eats little: the OpenRouter key is running out.";

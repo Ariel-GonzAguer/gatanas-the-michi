@@ -47,7 +47,7 @@ The cat fasts.`
 | `src/memory.ts` | `recordCharge` / `recordTokens` / `spentTodayUsd` / `tokensToday`. |
 | `src/hunt.ts` | Checks `canSpend` before the round and between prey. |
 | `src/scheduler.ts` | The rumination also goes through the wallet. |
-| `src/altar-server.ts` | Exposes `wallet` in `GET /api/status`. |
+| `src/lair-server.ts` | Exposes `wallet` in `GET /api/status`. |
 
 ## API / Public interface
 

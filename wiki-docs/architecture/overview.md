@@ -1,8 +1,8 @@
 # Architecture — overview
 
 Gatanás The Michi is a personal agent that lives inside a Fly.io Sprite:
-a single Node process that serves a web page (the lair — the code keeps the
-legacy `altar` naming), hunts for problems on its own machine, and chats
+a single Node process that serves a web page (the lair), hunts for problems
+on its own machine, and chats
 through an LLM. No frameworks, no CDNs, no frontend build: just TypeScript
 compiled to plain ESM.
 
@@ -23,8 +23,8 @@ Full inventory of the source code in `src/`.
 | Module | Location | Description |
 |--------|-----------|-------------|
 | `main` | `src/main.ts` | Process entry point: assembles the runtime, opens port 8080, starts the pulse, and handles SIGTERM/SIGINT. |
-| `altar-server` | `src/altar-server.ts` | Stock HTTP server: the lair, the JSON API, rate limiters, and security headers. |
-| `altar` | `src/altar.ts` | The lair's single page (legacy naming): HTML+CSS+JS inline, no external dependencies. |
+| `lair-server` | `src/lair-server.ts` | Stock HTTP server: the lair, the JSON API, rate limiters, and security headers. |
+| `lair` | `src/lair.ts` | The lair's single page: HTML+CSS+JS inline, no external dependencies. |
 | `scheduler` | `src/scheduler.ts` | The pulse: hunt rounds every `huntIntervalSec`, wake probes every 30 s, daily rumination, revive windows, and the journal line after each hunt. |
 | `hunt` | `src/hunt.ts` | The hunting engine (`HuntEngine`): orchestrates collection, diet, narration, and the lair. |
 | `collect` | `src/collect.ts` | Collects prey from the system itself: disk, `/tmp`, zombie processes, logs with fresh errors. |
@@ -40,7 +40,7 @@ Full inventory of the source code in `src/`.
 | `census` | `src/census.ts` | The process census from a real `ps`: total, zombies ("gerald, resting"), the elder. Cached 60 s, injectable for tests. |
 | `wallet` | `src/wallet.ts` | The wallet: real spend in USD against the OpenRouter key's cap. |
 | `config` | `src/config.ts` | Environment-variable configuration with sensible defaults. |
-| `cli` | `src/cli.ts` | Terminal: `hunt`, `lair` (aliases `altar`/`guarida`), `lives`, `meow`, `churus`, `revive` (alias `nahualada`). |
+| `cli` | `src/cli.ts` | Terminal: `hunt`, `lair` (alias `guarida`), `lives`, `meow`, `churus`, `revive`. |
 | `github-publish` | `src/github-publish.ts` | Publishes the repo itself through the GitHub API via the OAuth connector. |
 | `types` | `src/types.ts` | Re-exports of public types for external consumers and tests. |
 
@@ -48,7 +48,7 @@ Full inventory of the source code in `src/`.
 
 ```
 ┌──────────────────────────── ingress ────────────────────────────┐
-│  HTTP (altar-server)      Scheduler (cron)      CLI (cli.ts)    │
+│  HTTP (lair-server)       Scheduler (cron)      CLI (cli.ts)    │
 └──────┬────────────────────────┬────────────────────┬──────────┘
        │                        │                    │
 ┌──────▼────────────────────────▼────────────────────▼──────────┐
@@ -72,8 +72,8 @@ Full inventory of the source code in `src/`.
   and exec: without the token, the cat hunts and chats but cannot die or
   revive.
 - `Memory` writes to `GATANAS_HOME/memory.json` with a write queue and
-  atomic rename: a power cut in the middle of a nahualada does not corrupt
-  the acta.
+  atomic rename: a power cut in the middle of a checkpoint restore does not
+  corrupt the acta.
 
 ## 4. Decisions and conventions
 

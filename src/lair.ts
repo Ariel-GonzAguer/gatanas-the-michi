@@ -14,7 +14,7 @@ import type { Census } from "./census.js";
 import type { JournalEntry } from "./journal.js";
 import type { GatanasMemory } from "./memory.js";
 
-export interface AltarSnapshot {
+export interface LairSnapshot {
   name: string;
   memory: GatanasMemory;
   alive: boolean;
@@ -91,7 +91,7 @@ const FACTS: Array<[topic: string, text: string]> = [
   ["a Fly.io fact", "microVMs boot in milliseconds on their metal. the leaf remains emotionally faster."],
 ];
 
-export function altarHtml(s: AltarSnapshot): string {
+export function lairHtml(s: LairSnapshot): string {
   // El gato se dibuja según lo que está pasando. Los estados los decide el
   // servidor; el cliente solo los pinta.
   const cat = s.alive ? (s.awake ? CAT_AWAKE : CAT_SLEEP) : CAT_TRANCE;
@@ -153,7 +153,7 @@ export function altarHtml(s: AltarSnapshot): string {
   <section class="guarida" aria-label="The lair of gifts">
     <h2>The lair</h2>
     <div id="lair-list" data-top="${esc(living[0]?.id ?? "")}">
-    ${living.length === 0 ? emptyAltar(s) : living.slice(0, 30).map((g, i) => giftCard(g, i)).join("\n")}
+    ${living.length === 0 ? emptyLair(s) : living.slice(0, 30).map((g, i) => giftCard(g, i)).join("\n")}
     </div>
   </section>
 
@@ -279,7 +279,7 @@ function giftCard(g: Gift, i: number): string {
 </article>`;
 }
 
-function emptyAltar(s: AltarSnapshot): string {
+function emptyLair(s: LairSnapshot): string {
   return `<p class="empty">The lair is empty. The cat is in its first night of hunting. Come back in a while, or call it on the chat to see if it finds something.</p>
 <p class="empty small">Meanwhile: this Sprite has ${s.memory.watches} watches. Every watch is a meow. Nobody hears them, but there they stay.</p>`;
 }

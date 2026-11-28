@@ -1,10 +1,10 @@
 /**
- * El altar y la charla: el servidor HTTP del gato.
+ * La guarida y la charla: el servidor HTTP del gato.
  *
  * Es un `http` de la librería estándar en el puerto que el proxy del Sprite
  * enruta a su URL HTTPS. Rutas:
  *
- *   GET  /                 la guarida (página completa; alias: /altar y /guarida)
+ *   GET  /                 la guarida (página completa; alias: /lair y /guarida)
  *   GET  /api/status       estado del gato en JSON
  *   GET  /api/gifts        los regalos de la guarida
  *   GET  /api/lives        vidas y checkpoints
@@ -13,14 +13,14 @@
  *   POST /api/purr         acariciarlo
  *   POST /api/churus       darle un churu
  *   POST /api/hunt         mandarlo a cazar ahora
- *   POST /api/revive       tirarse de la mesa y revivir (alias: /api/nahualada)
+ *   POST /api/revive       tirarse de la mesa y revivir
  *
  * Límites de golpes para que un bot no le arruine el día al gato.
  */
 import { createServer as createHttpServer } from "node:http";
 import type { ServerResponse, IncomingMessage, Server } from "node:http";
 import path from "node:path";
-import { altarHtml, type AltarSnapshot } from "./altar.js";
+import { lairHtml, type LairSnapshot } from "./lair.js";
 import type { Census } from "./census.js";
 import { realCensus } from "./census.js";
 import { speak } from "./chat.js";
@@ -267,13 +267,13 @@ export function createServer(deps: ServerDeps): Server {
     // El impuesto de gato: cobrado en cada respuesta, sin excepción.
     res.setHeader("X-Cat-Tax", catTax());
     try {
-      if (method === "GET" && (url.pathname === "/" || url.pathname === "/altar" || url.pathname === "/guarida")) {
+      if (method === "GET" && (url.pathname === "/" || url.pathname === "/lair" || url.pathname === "/guarida")) {
         const m = deps.memory.state;
-        const snapshot: AltarSnapshot = {
+        const snapshot: LairSnapshot = {
           name: deps.cfg.name,
           memory: m,
           alive: deps.scheduler.isAlive,
-          awake: deps.scheduler.isAlive && !deps.scheduler.inNahualada,
+          awake: deps.scheduler.isAlive && !deps.scheduler.inRestoration,
           lastWatchAt: m.lastWatchAt,
           voiceOk: true,
           lives: m.livesRemaining,
@@ -288,7 +288,7 @@ export function createServer(deps: ServerDeps): Server {
           "Cache-Control": "no-store",
           ...SECURITY_HEADERS,
         });
-        res.end(altarHtml(snapshot));
+        res.end(lairHtml(snapshot));
         return;
       }
 
@@ -326,7 +326,7 @@ export function createServer(deps: ServerDeps): Server {
         json(res, 200, {
           name: deps.cfg.name,
           alive: deps.scheduler.isAlive,
-          awake: !deps.scheduler.inNahualada,
+          awake: !deps.scheduler.inRestoration,
           lives: m.livesRemaining,
           purrs: m.purrs,
           churus: m.churus,
@@ -388,7 +388,7 @@ export function createServer(deps: ServerDeps): Server {
           json(res, 400, { reply: "That wasn't a valid meow." });
           return;
         }
-        if (deps.scheduler.inNahualada) {
+        if (deps.scheduler.inRestoration) {
           json(res, 200, { reply: "I'm reviving. Don't talk to me right now. prrrr." });
           return;
         }
@@ -456,10 +456,7 @@ export function createServer(deps: ServerDeps): Server {
         return;
       }
 
-      if (
-        method === "POST" &&
-        (url.pathname === "/api/revive" || url.pathname === "/api/nahualada")
-      ) {
+      if (method === "POST" && url.pathname === "/api/revive") {
         if (!lifeLimit()) {
           json(res, 429, { reply: "A cat doesn't die that many times per minute." }, { "Retry-After": "45" });
           return;
@@ -472,7 +469,7 @@ export function createServer(deps: ServerDeps): Server {
         } catch {
           /* el motivo es opcional */
         }
-        const reply = await deps.scheduler.performNahualada(reason.slice(0, 200));
+        const reply = await deps.scheduler.performRevival(reason.slice(0, 200));
         json(res, 200, { reply, lives: deps.lives.state });
         broadcastLive("the cat just used one of its nine lives.");
         return;

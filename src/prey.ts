@@ -97,7 +97,7 @@ export function giftEmoji(kind: GiftKind, unicode = true): string {
 }
 
 /**
- * Para el altar: dibujos SVG inline. No dependen de la fuente de emoji del
+ * Para la guarida: dibujos SVG inline. No dependen de la fuente de emoji del
  * visitante, así que se ven igual en un teléfono y en un navegador sin
  * fuentes de color.
  */

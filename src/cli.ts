@@ -3,10 +3,10 @@
  *
  *   node dist/cli.js hunt            → una ronda de cacería ahora
  *   node dist/cli.js meow "texto"    → el gato responde
- *   node dist/cli.js guarida         → imprime el resumen del acta (alias: altar)
+ *   node dist/cli.js guarida         → imprime el resumen del acta (alias: lair)
  *   node dist/cli.js churus          → darle un churu
  *   node dist/cli.js lives           → vidas y checkpoints
- *   node dist/cli.js revive          → se tira de la mesa y revive (alias: nahualada)
+ *   node dist/cli.js revive          → se tira de la mesa y revive
  *
  * El CLI nunca inventa el estado: lee el mismo acta que el servidor. Si el
  * servicio está vivo, las órdenes que escriben el acta (churus) pasan por la
@@ -37,7 +37,7 @@ function table(headers: string[], rows: string[][]): string {
 async function main(): Promise<void> {
   const cfg = loadConfig();
   const spriteName = process.env.SPRITE_NAME ?? cfg.spriteName;
-  const memory = new Memory(path.join(cfg.home, "memory.json"), cfg.name, cfg.altarCapacity, cfg.lives);
+  const memory = new Memory(path.join(cfg.home, "memory.json"), cfg.name, cfg.lairCapacity, cfg.lives);
   await memory.load();
   const voice = new Voice(cfg.gatewayBase, cfg.openrouterConnection, cfg.models, cfg.modelTimeoutMs, cfg.chatModelFallbacks);
   const api = new SpritesApi(cfg.spriteBaseUrl, process.env.SPRITES_TOKEN?.trim() || null, spriteName);
@@ -95,15 +95,13 @@ async function main(): Promise<void> {
       for (const e of s.events.slice(-10)) out(`  · ${NineLives.narrative(e)}`);
       return;
     }
-    case "revive":
-    case "nahualada": {
+    case "revive": {
       const s = new NineLives(cfg, memory, api);
       const ev = await s.loseLife("knocked a cup at an imaginary relative");
       out(ev ? NineLives.narrative(ev) : "I have no lives left. miau.");
       return;
     }
     case "lair":
-    case "altar":
     case "guarida":
     default: {
       const m = memory.state;

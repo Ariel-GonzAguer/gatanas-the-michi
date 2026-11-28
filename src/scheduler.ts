@@ -6,7 +6,7 @@
  *  - cacería: cada `huntIntervalSec` (0 = nunca),
  *  - sonda de vigilia: cada 30 s, para saber si el gato sigue vivo,
  *  - rumia: una vez al día si hay presupuesto,
- *  - nahualada: si el gato despierta en modo "me estoy restaurando", se
+ *  - restauración: si el gato despierta en modo "me estoy restaurando", se
  *    queda quieto un rato y luego vuelve.
  */
 import type { GatanasConfig } from "./config.js";
@@ -37,7 +37,7 @@ export interface SchedulerDeps {
 export class Scheduler {
   private timers: NodeJS.Timeout[] = [];
   private running = false;
-  private nahualadaUntilMs = 0;
+  private restoreUntilMs = 0;
 
   constructor(private readonly d: SchedulerDeps) {}
 
@@ -47,8 +47,8 @@ export class Scheduler {
     return this.d.now() - Date.parse(last) < 90_000;
   }
 
-  get inNahualada(): boolean {
-    return this.d.now() < this.nahualadaUntilMs;
+  get inRestoration(): boolean {
+    return this.d.now() < this.restoreUntilMs;
   }
 
   async start(): Promise<void> {
@@ -61,8 +61,8 @@ export class Scheduler {
     if (st.lifeEvents.some((e) => e.kind === "restored")) {
       const last = [...st.lifeEvents].reverse().find((e) => e.kind === "restored");
       if (last && this.d.now() - Date.parse(last.at) < 120_000 && st.livesRemaining > 0) {
-        this.nahualadaUntilMs = this.d.now() + 20_000;
-        log("nahualada: I woke up from a restoration. I'm taking twenty seconds to remember who I am.");
+        this.restoreUntilMs = this.d.now() + 20_000;
+        log("restoration: I woke up from a checkpoint restore. I'm taking twenty seconds to remember who I am.");
       }
     }
 
@@ -100,8 +100,8 @@ export class Scheduler {
   }
 
   async huntNow(source: "cron" | "manual" | "request" = "manual"): Promise<Awaited<ReturnType<HuntEngine["hunt"]>> | null> {
-    if (this.inNahualada) {
-      log("I'm in a nahualada: no hunting, no talking, barely existing. Try again in a while.");
+    if (this.inRestoration) {
+      log("I just went through a restoration: no hunting, no talking, barely existing. Try again in a while.");
       return null;
     }
     const out = await this.d.hunt.hunt(source);
@@ -138,10 +138,10 @@ export class Scheduler {
   }
 
   /** El humano le ordena al gato tirar algo de la mesa y revivir. */
-  async performNahualada(reason: string): Promise<string> {
+  async performRevival(reason: string): Promise<string> {
     const ok = this.d.memory.state.livesRemaining > 0;
     if (!ok) return "I have no lives left. Oh well. miau.";
-    this.nahualadaUntilMs = this.d.now() + 20_000;
+    this.restoreUntilMs = this.d.now() + 20_000;
     await this.d.memory.save();
     return `I threw myself off the table on purpose (${reason}). I'm reviving: twenty seconds of silence and I'll be back. For the record.`;
   }

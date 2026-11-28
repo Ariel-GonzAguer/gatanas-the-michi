@@ -14,7 +14,7 @@ connectors, optional `SPRITES_TOKEN`).
 
 | Control | Implementation | Location |
 |---------|----------------|-----------|
-| Strict CSP | `default-src 'none'` + inline allowed only for what the page uses | `SECURITY_HEADERS` in `altar-server.ts` |
+| Strict CSP | `default-src 'none'` + inline allowed only for what the page uses | `SECURITY_HEADERS` in `lair-server.ts` |
 | Anti-clickjacking | `X-Frame-Options: DENY` + `frame-ancestors 'none'` | same |
 | Anti-MIME | `X-Content-Type-Options: nosniff` | same |
 | Referrer | `Referrer-Policy: no-referrer` | same |
@@ -22,11 +22,11 @@ connectors, optional `SPRITES_TOKEN`).
 | Body limit | 64 KiB on POST; exceeding it cuts the connection | `readBody()` |
 | Model input | message trimmed to 1200 chars | `speak()` / handler |
 | Robots | his door policy: `Disallow: /api/` + `Disallow: /tofu` ("the tofu is aging") | `GET /robots.txt` |
-| Cat tax | `X-Cat-Tax` on every response: a random quip from a fixed list — static, no user data, nothing reflected | `catTax()` in `altar-server.ts` |
+| Cat tax | `X-Cat-Tax` on every response: a random quip from a fixed list — static, no user data, nothing reflected | `catTax()` in `lair-server.ts` |
 | Retry-After | every `429` carries the nap duration (45–60 s) | the `json()` helper's `extra` headers |
 
 Output escaping: ALL dynamic text in the HTML (the model's narrations, prey
-titles, the opinion) goes through `esc()` in `altar.ts`. `test/altar.test.ts`
+titles, the opinion) goes through `esc()` in `lair.ts`. `test/lair.test.ts`
 injects `<script>alert(1)</script>` and `<img src=x onerror=...>` as a
 narration and verifies they reach the HTML escaped. The page's JS uses
 `textContent` (never `innerHTML`) to paint the chat thread.
@@ -108,4 +108,4 @@ No critical findings: no RCE, no secret leakage, no takeover paths.
 - [HTTP API](../architecture/routing.md) (headers and per-route rate limiters)
 - [The lair and chat](../features/the-lair-and-chat.md) (chat-thread escaping)
 - [Self-publishing](../features/self-publishing-on-github.md)
-- Source files: `src/altar-server.ts`, `src/altar.ts`
+- Source files: `src/lair-server.ts`, `src/lair.ts`

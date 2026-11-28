@@ -1,6 +1,6 @@
 # HTTP API — the lair and its routes
 
-The server (`src/altar-server.ts`) is a standard-library `http.Server`
+The server (`src/lair-server.ts`) is a standard-library `http.Server`
 listening on `PORT` (8080). The Sprite's proxy routes the public HTTPS URL
 to that port.
 
@@ -14,7 +14,7 @@ use `Cache-Control: no-store` and the same block of security headers.
 
 | Method | Route | Handler | Description |
 |--------|------|---------|-------------|
-| GET | `/` (aliases `/altar` and `/guarida`) | the lair page | Full HTML with opinion, gifts, figures, and chat. |
+| GET | `/` (aliases `/lair` and `/guarida`) | the lair page | Full HTML with opinion, gifts, figures, and chat. |
 | GET | `/robots.txt` | plain text | His door policy, in his voice: `Disallow: /api/` and `Disallow: /tofu` ("the tofu is aging. leave it be."). |
 | GET | `/api/status` | JSON | State: alive, awake, lives, purrs, churus, hunts, gifts, wallet, opinion. |
 | GET | `/api/gifts` | JSON | The 50 most recent gifts in the lair. |
@@ -25,7 +25,7 @@ use `Cache-Control: no-store` and the same block of security headers.
 | POST | `/api/purr` | JSON | Pet the cat: increments the persistent counter. |
 | POST | `/api/churus` | JSON | Give the cat a churu: increments the persistent counter and answers with the deterministic `churusReply()` from `src/narrate.ts`. |
 | POST | `/api/hunt` | JSON | One immediate hunt round. Returns the full outcome. |
-| POST | `/api/revive` | JSON | Knock everything off the table and revive. Optional body: `{"reason": "..."}`. Alias: `/api/nahualada`. |
+| POST | `/api/revive` | JSON | Knock everything off the table and revive. Optional body: `{"reason": "..."}`. |
 
 The lair page itself ends with a `How does this site work?`
 (`details`/`summary`) section: the single-file HTML served by `node:http`,
@@ -100,5 +100,5 @@ no external files) and `data:` images (the SVG favicon). See
 
 - [The lair and chat](../features/the-lair-and-chat.md)
 - [Data flows](data-flow.md)
-- Source file: `src/altar-server.ts`
-- Page served: `src/altar.ts`
+- Source file: `src/lair-server.ts`
+- Page served: `src/lair.ts`

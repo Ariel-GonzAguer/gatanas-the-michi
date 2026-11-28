@@ -11,7 +11,7 @@
     "dev": "node --experimental-strip-types src/main.ts",
     "test": "tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js",
     "hunt": "node dist/cli.js hunt",
-    "altar": "node dist/cli.js altar",
+    "lair": "node dist/cli.js lair",
     "lives": "node dist/cli.js lives",
     "meow": "node dist/cli.js meow",
     "revive": "node dist/cli.js revive"

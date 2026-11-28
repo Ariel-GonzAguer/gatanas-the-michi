@@ -4,9 +4,9 @@ The lair (Spanish: *la guarida*) is the project's only page: a public URL
 where the cat shows its acta, its opinion and its gifts, and where it can be
 talked to or petted. No frameworks, no CDNs, no frontend build.
 
-> **Naming note:** the source files keep the legacy "altar" naming —
-> `src/altar.ts`, `src/altar-server.ts`, the `AltarSnapshot` type and
-> `altarHtml()`. The public page concept itself is now called **the lair**.
+> **Naming note:** the source files are named after the page —
+> `src/lair.ts`, `src/lair-server.ts`, the `LairSnapshot` type and
+> `lairHtml()`. The public page concept is **the lair**.
 
 ## What is it and why is it here?
 
@@ -18,7 +18,7 @@ inline CSS and JS: nothing to load, nothing to update, and the aesthetic
 ## How it works (technical flow)
 
 ```
-GET /  ──→  altar-server builds AltarSnapshot ──→ altarHtml(s) ──→ HTML
+GET /  ──→  lair-server builds LairSnapshot ──→ lairHtml(s) ──→ HTML
                                                             │
         (the page's inline JS)                              │
              │ POST /api/chat {message}                     │
@@ -132,8 +132,8 @@ through untouched.
 
 | File | Role |
 |---------|-----|
-| `src/altar.ts` | `altarHtml(snapshot)`: the full document; `esc()` for all dynamic text. |
-| `src/altar-server.ts` | HTTP routes, rate limiters, headers, snapshot assembly. |
+| `src/lair.ts` | `lairHtml(snapshot)`: the full document; `esc()` for all dynamic text. |
+| `src/lair-server.ts` | HTTP routes, rate limiters, headers, snapshot assembly. |
 | `src/chat.ts` | `speak(voice, memory, text)` and the `cannedReply` intents. |
 | `src/narrate.ts` | `PERSONA` (the cat's Costa Rican voice), `stripMarkdown` and `churusReply()`. |
 | `src/opinion.ts` | The rumination that paints the opinion section. |
@@ -142,8 +142,8 @@ through untouched.
 ## API / Public interface
 
 ```ts
-// src/altar.ts
-export interface AltarSnapshot {
+// src/lair.ts
+export interface LairSnapshot {
   name: string; memory: GatanasMemory; alive: boolean; awake: boolean;
   lastWatchAt: string | null; voiceOk: boolean; lives: number;
   purrDrought: number;
@@ -152,10 +152,10 @@ export interface AltarSnapshot {
   journal: JournalEntry[];          // the last watch lines, newest first
   now: string;
 }
-export function altarHtml(s: AltarSnapshot): string
+export function lairHtml(s: LairSnapshot): string
 ```
 
-Routes involved: `GET /` (the lair page; the aliases `/altar` and `/guarida`
+Routes involved: `GET /` (the lair page; the aliases `/lair` and `/guarida`
 resolve to it), `POST /api/chat`, `POST /api/purr`, `POST /api/churus`,
 `GET /api/status` (now includes `churus`), `GET /api/gifts` (full table in
 [routing](../architecture/routing.md)).
@@ -209,4 +209,4 @@ work?"**, aimed at curious visitors (and judges). It explains that:
 - [HTTP API](../architecture/routing.md)
 - [Conversation flow](../architecture/data-flow.md)
 - [Security](../security/implementation.md)
-- Source files: `src/altar.ts`, `src/chat.ts`
+- Source files: `src/lair.ts`, `src/chat.ts`

@@ -50,7 +50,7 @@ cat goes hunting around the Sprite:
    GLM 5.3 Flash via OpenRouter, through the **Sprites connector**. The cat
    never sees the API key. The model doesn't choose the gift; the diet already
    decided. The model only tells the story, in character.
-4. **It leaves it in the lair** (`src/altar.ts`): the public page where every
+4. **It leaves it in the lair** (`src/lair.ts`): the public page where every
    gift lands, next to the cat's daily opinion of you.
 
 Tree leaves never pay for prose: the reflex and the System One judge
@@ -133,11 +133,11 @@ on the PATH, so from `sprite console` you can just type:
 
 ```bash
 hunt              # one hunt round now
-lair              # acta summary (aliases: altar, guarida)
+lair              # acta summary (alias: guarida)
 lives             # lives and checkpoints
 meow "text"       # talk to the cat
 churus            # give it a churu
-revive            # knock something off the table and revive (alias: nahualada)
+revive            # knock something off the table and revive
 ```
 
 ## From your machine
@@ -179,7 +179,7 @@ and serves the lair, but it can't take checkpoints or restart services.
 
 | Route | What it does |
 | --- | --- |
-| `GET /` | the lair (aliases: `/altar`, `/guarida`) |
+| `GET /` | the lair (aliases: `/lair`, `/guarida`) |
 | `GET /api/status` | status, wallet, churus and the latest opinion |
 | `GET /api/gifts` | recent gifts |
 | `GET /api/lives` | lives and checkpoints (each spent life carries its file name) |
@@ -191,7 +191,7 @@ and serves the lair, but it can't take checkpoints or restart services.
 | `POST /api/purr` | pet it |
 | `POST /api/churus` | give it a churu |
 | `POST /api/hunt` | one hunt round now |
-| `POST /api/revive` | knock something off the table and revive (alias: `/api/nahualada`) |
+| `POST /api/revive` | knock something off the table and revive |
 
 Every response carries an `X-Cat-Tax` header — he collects fast. `robots.txt`
 is his door policy (`Disallow: /tofu` — it is aging), unknown pages get his

@@ -1,8 +1,8 @@
 /**
  * Tipos de la opinión del gato.
  *
- * Se declaran aparte para que `memory.ts`, `opinion.ts` y `nahualada.ts`
- * compartan el mismo contrato sin importarse en círculo.
+ * Se declaran aparte para que `memory.ts` y `opinion.ts` compartan el mismo
+ * contrato sin importarse en círculo.
  */
 export interface Opinion {
   /** La confesión completa, empezando por "Mi opinión sobre mi humano:". */
