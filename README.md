@@ -53,7 +53,8 @@ cat goes hunting around the Sprite:
 4. **It leaves it in the lair** (`src/altar.ts`): the public page where every
    gift lands, next to the cat's daily opinion of you.
 
-Tree leaves don't spend a single token. Frugality is part of the character.
+Tree leaves never pay for prose: the reflex and the System One judge
+(pennies) handle them. Frugality is part of the character.
 
 ## The nine lives
 

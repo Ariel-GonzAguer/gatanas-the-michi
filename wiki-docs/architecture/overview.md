@@ -10,9 +10,11 @@ compiled to plain ESM.
 
 The system has three layers: event ingress (HTTP and timers), the feline
 domain (hunting, diet, lives, wallet, opinion), and infrastructure
-(Sprites APIs and acta persistence). Every business decision is
-deterministic and local; the language model only does the wording, it never
-decides.
+(Sprites APIs and acta persistence). The business decisions follow a
+three-brain diet: the deterministic reflex decides for free, the TypeSafe
+System One model (Jev) rules only on the doubtful ones (below 0.9
+confidence) with calibrated probabilities, and the language model only
+does the wording — it never picks the gift.
 
 ## 2. Components
 
