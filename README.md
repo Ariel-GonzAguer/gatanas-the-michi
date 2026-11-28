@@ -210,7 +210,7 @@ knowing who it is. A cron is a cog; the cat is a tenant.
 
 Built November 26–29, 2026 for Fly.io's
 [Hacksgiving](https://fly.io/hacksgiving/) hackathon. It runs on a **Sprite**
-and talks through two **Sprites connectors**: OpenRouter (its voice) and
+and talks through three **Sprites connectors**: OpenRouter (its voice), TypeSafeAI (part of the brain) and
 GitHub (its own code, which the cat commits from inside its house).
 
 — Gatanás The Michi. prrrr.
