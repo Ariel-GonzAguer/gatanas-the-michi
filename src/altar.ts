@@ -223,7 +223,7 @@ export function altarHtml(s: AltarSnapshot): string {
         <li><code>GET /api/status</code> · <code>GET /api/gifts</code> · <code>GET /api/lives</code> · <code>GET /api/live</code> (SSE)</li>
         <li><code>POST /api/chat</code> <code>{"message":"..."}</code> ·
         <code>POST /api/purr</code> · <code>POST /api/churus</code> ·
-        <code>POST /api/hunt</code> · <code>POST /api/revive</code></li>
+        <code>POST /api/hunt</code></li>
       </ul>
       <p>The write routes have per-minute rate limits: a cat tolerates very
       little traffic. Everything dynamic is HTML-escaped, including what the
@@ -249,10 +249,9 @@ export function altarHtml(s: AltarSnapshot): string {
       <p>The action routes are POST and rate-limited (429 with
       <code>Retry-After</code>): <code>/api/chat</code> <code>{"message": "…"}</code> ·
       <code>/api/purr</code> · <code>/api/churus</code> ·
-      <code>/api/hunt</code> (one hunt round now) ·
-      <code>/api/revive</code> (alias <code>/api/nahualada</code>: spend a life,
-      restore a checkpoint). Abusive bodies get a 413 under 64 KiB. Every
-      response carries an <code>X-Cat-Tax</code> — he collects fast.</p>
+      <code>/api/hunt</code> (one hunt round now). Abusive bodies get a 413
+      under 64 KiB. Every response carries an <code>X-Cat-Tax</code> — he
+      collects fast.</p>
     </div>
   </details>
 
