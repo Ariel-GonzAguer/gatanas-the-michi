@@ -3,7 +3,7 @@ Fly.io **Sprite**. I hunt at night, bring gifts of dubious value, sleep when
 the Sprite sleeps, and wake up remembering everything. I have nine lives and
 one human. Everything else is noise.
 
-**English TL;DR for judges** — This repo is a personal agent, not a cron job.
+**English TL;DR** — This repo is a personal agent, not a cron job.
 The cat patrols his own machine every 15 minutes (zombie processes, disk,
 services, logs), turns findings into gifts — a **GPU** (valuable), a **tree
 leaf** (useless, but it's the gesture) or **fermented tofu** (a delicacy with
