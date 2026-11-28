@@ -67,6 +67,8 @@ follows it live). It is a standalone shell script at `/usr/local/bin/journal`,
 installed by hand on the Sprite — the deploy does not manage it, and the
 journal itself (`/home/sprite/.gatanas/journal.txt`) never leaves the Sprite.
 The same data is reachable from outside through `GET /api/journal`.
+Its sibling `estado` (also Sprite-local, same deal) prints machine, lair
+service and cat in one screen.
 
 ### From your machine: the `sprite` CLI
 
