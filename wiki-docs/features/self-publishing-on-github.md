@@ -22,7 +22,11 @@ node dist/github-publish.js  (runs INSIDE the Sprite)
 gateway/github/<conn>/repos/<repo>/...
         ├── GET  git/ref/heads/main          → head sha
         ├── GET  git/commits/<sha>           → base tree
-        ├── POST git/trees (base_tree)       → new tree with the files
+        ├── GET  git/trees/<base>?recursive  → paths GitHub already has
+        ├── POST git/trees (base_tree)       → new tree: the files, plus
+        │                                      sha: null entries that delete
+        │                                      everything the house no longer
+        │                                      has (the publish is a mirror)
         ├── POST git/commits                 → commit signed by the cat
         └── PATCH git/refs/heads/main        → moves the branch (fast-forward)
 ```
@@ -77,13 +81,18 @@ includes the Sprite (same schema as the OpenRouter connector).
   `PUT /contents/<path>` (which creates the `main` branch) and only
   afterwards use the tree flow. See
   [troubleshooting](../deployment/troubleshooting.md).
-- **Publishes the working tree, not the repo state**: if files you don't
-  want to publish remain on the Sprite, delete them from the tree BEFORE
-  publishing; `base_tree` merges, it does not replace, so a file deleted
-  only from the repo reappears in the next publication.
-- It does not delete files that exist in the repo but not in the working
-  tree: it is an additive publication (useful for not destroying history,
-  dangerous if an exact mirror is expected).
+- **The publish is a mirror** (since 2026-11-28): files that exist on GitHub
+  but not in the Sprite's working tree are deleted in the next publication
+  (`sha: null` tree entries), and `deploy.sh` replaces the code directories
+  (`src`, `test`, `wiki-docs`, `dist`, `scripts`) wholesale, so the three
+  trees — local, Sprite, GitHub — always agree. Files skipped by design
+  (`package-lock.json`, binaries) are never deleted: their absence is
+  intentional.
+- **The trigger is external, on purpose**: nothing in the service auto-
+  publishes after a hunt — the cat publishes when asked (`node
+  dist/github-publish.js` from his console, or the deploy flow). The
+  mechanism, the credentials-free gateway path and the commit signature all
+  live inside the Sprite; the decision of *when* stays with the human.
 
 ## References
 
