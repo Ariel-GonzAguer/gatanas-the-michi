@@ -31,7 +31,7 @@ cat goes hunting around the Sprite:
    - **the reflex** (`judgeHeuristic`): deterministic rules decide without
      spending a token — disk at 92%+ is a GPU, a newborn zombie is a leaf;
    - **System One** (`src/typesafe.ts`, Jev via TypeSafe): when the reflex
-     didn't know or trusts itself less than 0.8, one call to the TypeSafe
+     didn't know or trusts itself less than 0.9, one call to the TypeSafe
      connector asks three questions in parallel — a Choice (gpu / tofu /
      leaf), a Noul (is it worth a gift at all?) and a Score (how dangerous,
      0–2) — and returns calibrated probabilities. A weird answer is never
