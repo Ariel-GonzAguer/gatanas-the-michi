@@ -40,7 +40,7 @@ Full inventory of the source code in `src/`.
 | `census` | `src/census.ts` | The process census from a real `ps`: total, zombies ("gerald, resting"), the elder. Cached 60 s, injectable for tests. |
 | `wallet` | `src/wallet.ts` | The wallet: real spend in USD against the OpenRouter key's cap. |
 | `config` | `src/config.ts` | Environment-variable configuration with sensible defaults. |
-| `cli` | `src/cli.ts` | Terminal: `hunt`, `lair` (alias `guarida`), `lives`, `meow`, `churus`, `revive`. |
+| `cli` | `src/cli.ts` | Terminal: `hunt`, `lair` (alias `guarida`), `journal [N]`, `lives`, `meow`, `churus`, `revive`. |
 | `github-publish` | `src/github-publish.ts` | Publishes the repo itself through the GitHub API via the OAuth connector. |
 | `types` | `src/types.ts` | Re-exports of public types for external consumers and tests. |
 
