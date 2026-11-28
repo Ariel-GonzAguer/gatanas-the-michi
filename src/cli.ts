@@ -4,7 +4,6 @@
  *   node dist/cli.js hunt            → una ronda de cacería ahora
  *   node dist/cli.js meow "texto"    → el gato responde
  *   node dist/cli.js guarida         → imprime el resumen del acta (alias: lair)
- *   node dist/cli.js journal 20      → las últimas N líneas del diario (default 20)
  *   node dist/cli.js churus          → darle un churu
  *   node dist/cli.js lives           → vidas y checkpoints
  *   node dist/cli.js revive          → se tira de la mesa y revive
@@ -13,7 +12,6 @@
  * servicio está vivo, las órdenes que escriben el acta (churus) pasan por la
  * API local, para que un solo dueño la escriba.
  */
-import { readFileSync } from "node:fs";
 import path from "node:path";
 import { loadConfig } from "./config.js";
 import { NineLives } from "./lives.js";
@@ -101,19 +99,6 @@ async function main(): Promise<void> {
       const s = new NineLives(cfg, memory, api);
       const ev = await s.loseLife("knocked a cup at an imaginary relative");
       out(ev ? NineLives.narrative(ev) : "I have no lives left. miau.");
-      return;
-    }
-    case "journal": {
-      // El diario de guardia tal cual: las últimas N líneas (default 20).
-      // Se lee directo del disco: el diario no se pisa, solo lo escribe el cron.
-      const n = Number(arg.trim()) || 20;
-      try {
-        const txt = readFileSync(path.join(cfg.home, "journal.txt"), "utf8");
-        const lines = txt.split("\n").filter((l) => l.trim().length > 0);
-        for (const line of lines.slice(-n)) out(line);
-      } catch {
-        out("no journal yet. the night is young. miau.");
-      }
       return;
     }
     case "lair":

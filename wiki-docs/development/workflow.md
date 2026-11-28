@@ -20,7 +20,6 @@ real environment.
 | `test` | `tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js` | Before every deploy. |
 | `hunt` | `node dist/cli.js hunt` | A manual hunt. |
 | `lair` | `node dist/cli.js lair` | Summary of the acta in the terminal. |
-| `journal` | `node dist/cli.js journal [N]` | The last N lines of the watch journal, straight from disk (default 20). |
 | `lives` | `node dist/cli.js lives` | Lives and checkpoints. |
 | `meow` | `node dist/cli.js meow` | Talk to the cat from the terminal. |
 | `revive` | `node dist/cli.js revive` | Knock everything off the table and revive. |

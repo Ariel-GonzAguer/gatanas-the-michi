@@ -27,12 +27,12 @@ $SUDO tee "$BIN/gatanas" >/dev/null <<EOF
 exec node $DIR/dist/cli.js "\$@"
 EOF
 
-for cmd in hunt lair guarida lives meow churus revive journal; do
+for cmd in hunt lair guarida lives meow churus revive; do
   $SUDO tee "$BIN/$cmd" >/dev/null <<EOF
 #!/bin/sh
 exec gatanas $cmd "\$@"
 EOF
 done
 
-$SUDO chmod 755 "$BIN/gatanas" "$BIN/hunt" "$BIN/lair" "$BIN/guarida" "$BIN/lives" "$BIN/meow" "$BIN/churus" "$BIN/revive" "$BIN/journal"
-echo "listo: gatanas, hunt, lair/guarida, lives, meow, churus, journal, revive"
+$SUDO chmod 755 "$BIN/gatanas" "$BIN/hunt" "$BIN/lair" "$BIN/guarida" "$BIN/lives" "$BIN/meow" "$BIN/churus" "$BIN/revive"
+echo "listo: gatanas, hunt, lair/guarida, lives, meow, churus, revive"

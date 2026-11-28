@@ -134,7 +134,6 @@ on the PATH, so from `sprite console` you can just type:
 ```bash
 hunt              # one hunt round now
 lair              # acta summary (alias: guarida)
-journal 20        # last N lines of the watch journal (default 20)
 lives             # lives and checkpoints
 meow "text"       # talk to the cat
 churus            # give it a churu
