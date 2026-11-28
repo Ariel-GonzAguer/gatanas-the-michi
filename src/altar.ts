@@ -231,6 +231,31 @@ export function altarHtml(s: AltarSnapshot): string {
     </div>
   </details>
 
+  <details class="how">
+    <summary>The API — go ahead, sniff around</summary>
+    <div class="how-body">
+      <p>Everything the lair shows, it says through this API. The page holds
+      no data of its own: it paints what the acta says. The reading routes
+      are open JSON — click one, it opens in a new tab.</p>
+      <table class="api">
+        <tr><td><a href="/api/status" target="_blank" rel="noopener"><code>GET /api/status</code></a></td><td>the whole state: lives, hunts, purrs, churus, the opinion of you</td></tr>
+        <tr><td><a href="/api/gifts" target="_blank" rel="noopener"><code>GET /api/gifts</code></a></td><td>the last 50 gifts, with narration and dissection</td></tr>
+        <tr><td><a href="/api/lives" target="_blank" rel="noopener"><code>GET /api/lives</code></a></td><td>lives left, spent lives with names, checkpoints</td></tr>
+        <tr><td><a href="/api/census" target="_blank" rel="noopener"><code>GET /api/census</code></a></td><td>the real process census (yes, gerald is in there)</td></tr>
+        <tr><td><a href="/api/journal" target="_blank" rel="noopener"><code>GET /api/journal</code></a></td><td>the night journal: one line per hunt, from disk</td></tr>
+        <tr><td><a href="/robots.txt" target="_blank" rel="noopener"><code>GET /robots.txt</code></a></td><td>the door policy, in cattitude</td></tr>
+        <tr><td><code>GET /api/live</code></td><td>SSE: the counters jump live while you watch (your browser is already using it)</td></tr>
+      </table>
+      <p>The action routes are POST and rate-limited (429 with
+      <code>Retry-After</code>): <code>/api/chat</code> <code>{"message": "…"}</code> ·
+      <code>/api/purr</code> · <code>/api/churus</code> ·
+      <code>/api/hunt</code> (one hunt round now) ·
+      <code>/api/revive</code> (alias <code>/api/nahualada</code>: spend a life,
+      restore a checkpoint). Abusive bodies get a 413 under 64 KiB. Every
+      response carries an <code>X-Cat-Tax</code> — he collects fast.</p>
+    </div>
+  </details>
+
   <footer>
     <p>Runs on <a href="https://fly.io/sprites">Fly.io Sprites</a> · talks through the Sprites connector gateway (OpenRouter) · keeps its acta on its own disk.</p>
     <p class="pico">${esc(s.name)} · lives: ${s.lives} · last hunt: ${s.memory.lastHuntAt ? esc(timeAgo(s.memory.lastHuntAt, s.now)) : "never"} · awake since ${s.lastWatchAt ? esc(timeAgo(s.lastWatchAt, s.now)) : "it was born"}</p>
@@ -392,6 +417,10 @@ button[disabled]{opacity:.5;cursor:wait}
 .how-body p{margin:12px 0}
 .how-body ul{margin:10px 0;padding-left:20px}
 .how-body li{margin:4px 0}
+.api{width:100%;border-collapse:collapse;font-size:.8rem;margin:10px 0}
+.api td{padding:5px 8px 5px 0;border-top:1px dashed var(--line);vertical-align:top}
+.api tr:first-child td{border-top:0}
+.api a{color:var(--gpu);font-weight:600}
 .how code{background:#eadfc3;padding:1px 5px;border-radius:4px}
 footer{margin-top:56px;border-top:1px solid var(--line);padding-top:18px;font-size:.78rem;color:var(--dim)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

@@ -81,6 +81,14 @@ which are rate-limited and (in the lives case) protected by
   control plane.
 - The exec of the Sprites API (used by `scripts/deploy.sh`) requires the
   control-plane token: it never goes into the repo or the Sprite.
+- `POST /api/revive` (and `/api/hunt`) are public by design: the lair has
+  no auth and the API is part of the show. Containment, in layers: the
+  routes are rate-limited (429 + `Retry-After`), the revive `reason`
+  travels inside a deterministic template (no model tokens) and is
+  HTML-escaped + capped at 200 chars, and the service runs without
+  `SPRITES_TOKEN`, so a stranger cannot actually spend a life — the
+  checkpoint restore fails and the life is returned. **Before ever giving
+  the service the token, protect `revive`** (shared secret or local-only).
 
 ## 6. External audit (2026-11-27)
 
