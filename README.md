@@ -27,15 +27,24 @@ cat goes hunting around the Sprite:
    recent logs for fresh errors. No magic agents: it's a cat reading its own
    house.
 2. **It decides what gift each finding deserves** (`src/diet.ts`). The rule is
-   feline, and that's why it's simple:
-   - something genuinely valuable (disk at 92% or worse, a fallen service,
-     eight errors in one log) → **a GPU**;
-   - nothing worthy of you (disk under 80%, a first-night sighting, a
-     one-night zombie) → **a tree leaf**;
-   - something going wrong but still saveable (disk at 80% or worse two
-     nights in a row, three repeated errors) → **fermented tofu**, a delicacy with
-     character. The cat speaks of tofu with respect: it is never something
-     disgusting.
+   a three-layer feline brain:
+   - **the reflex** (`judgeHeuristic`): deterministic rules decide without
+     spending a token — disk at 92%+ is a GPU, a newborn zombie is a leaf;
+   - **System One** (`src/typesafe.ts`, Jev via TypeSafe): when the reflex
+     didn't know or trusts itself less than 0.8, one call to the TypeSafe
+     connector asks three questions in parallel — a Choice (gpu / tofu /
+     leaf), a Noul (is it worth a gift at all?) and a Score (how dangerous,
+     0–2) — and returns calibrated probabilities. A weird answer is never
+     trusted: the reflex decides;
+   - **System Two**: only then does the chat model write the feline prose
+     for the chosen verdict.
+   - The reflex thresholds: something genuinely valuable (disk at 92% or
+     worse, a fallen service, eight errors in one log) → **a GPU**; nothing
+     worthy of you (disk under 80%, a first-night sighting, a one-night
+     zombie) → **a tree leaf**; something going wrong but still saveable
+     (disk at 80% or worse two nights in a row, three repeated errors) →
+     **fermented tofu**, a delicacy with character. The cat speaks of tofu
+     with respect: it is never something disgusting.
 3. **It adds prose** (`src/narrate.ts`). This is where the model comes in:
    GLM 5.3 Flash via OpenRouter, through the **Sprites connector**. The cat
    never sees the API key. The model doesn't choose the gift; the diet already
@@ -151,6 +160,8 @@ runs on your machine, not on the Sprite. Full detail in the
 | `SPRITE_NAME` | `gatanas-the-michi` | Its home on the control plane |
 | `GATANAS_HOME` | `~/.gatanas` | Where its acta lives |
 | `OPENROUTER_CONNECTION` | `BQCIyKoHE5fYfVaZy5gDbg` (baked-in default) | OpenRouter connector ID |
+| `TYPESAFE_CONNECTION` | `9MEZ7sLSjXnSHtx2ASuMcA` (baked-in default) | TypeSafe connector ID (the System One judge) |
+| `GATANAS_MODEL_JUDGE` | `jev-latest` | System One model for doubtful verdicts |
 | `GATANAS_MODEL_*` | see `.env.example` | Model per task (chat: `google/gemma-4-31b-it:free`) |
 | `GATANAS_MODEL_CHAT_FALLBACKS` | `z-ai/glm-5.3-flash` | Chat fallback when the `:free` model is saturated |
 | `GATANAS_HUNT_INTERVAL_SEC` | `900` | How often it hunts (0 = never) |
