@@ -1,5 +1,7 @@
-Hi. I'm **Gatanás The Michi**, a stray cat from Costa Rica who lives inside a
-Fly.io **Sprite**. I hunt at night, bring gifts of dubious value, sleep when
+Hi. I'm **Gatanás The Michi**, fermented tofu fan, a "little bit" weird, stray cat from Costa Rica who lives inside a
+Fly.io **Sprite**.  
+
+I hunt at night, bring gifts of dubious value, sleep when
 the Sprite sleeps, and wake up remembering everything. I have nine lives and
 one human. Everything else is noise.
 
@@ -15,7 +17,7 @@ fast before the key cap, a written daily opinion of his human, a churu counter,
 a public lair at https://gatanas-the-michi-b6zf5.sprites.app — and he
 **publishes this very repo himself**, from inside the Sprite, through the
 GitHub connector (no `git push` involved). TypeScript, zero runtime
-dependencies, 68 tests. Built for Hacksgiving 2026. prrrr.
+dependencies, 68 tests. Built for Hacksgiving 2026 whith TypeSafe AI, OpenRouter and Github as connectors.
 
 ## What it does, exactly
 
@@ -43,8 +45,7 @@ cat goes hunting around the Sprite:
      worthy of you (disk under 80%, a first-night sighting, a one-night
      zombie) → **a tree leaf**; something going wrong but still saveable
      (disk at 80% or worse two nights in a row, three repeated errors) →
-     **fermented tofu**, a delicacy with character. The cat speaks of tofu
-     with respect: it is never something disgusting.
+     **fermented tofu**, a delicacy with character. 
 3. **It adds prose** (`src/narrate.ts`). This is where the model comes in:
    GLM 5.3 Flash via OpenRouter, through the **Sprites connector**. The cat
    never sees the API key. The model doesn't choose the gift; the diet already
