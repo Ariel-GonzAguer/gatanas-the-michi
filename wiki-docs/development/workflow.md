@@ -61,6 +61,13 @@ commands on the Sprite's PATH: `gatanas`, `hunt`, `lair`/`guarida`,
 `lives`, `meow`, `churus`, `revive`. From
 `sprite console` you don't even need `cd` or `node dist/cli.js`.
 
+One more command lives on the Sprite but **not in this repo**: `journal [N]`
+prints the last N lines of the watch journal (default 20; `journal -f`
+follows it live). It is a standalone shell script at `/usr/local/bin/journal`,
+installed by hand on the Sprite — the deploy does not manage it, and the
+journal itself (`/home/sprite/.gatanas/journal.txt`) never leaves the Sprite.
+The same data is reachable from outside through `GET /api/journal`.
+
 ### From your machine: the `sprite` CLI
 
 Outside the Sprite, the official CLI talks to the control plane:
