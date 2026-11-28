@@ -9,7 +9,7 @@
  * de vos: te ignora, que es peor.
  */
 import type { Voice } from "./habitat.js";
-import { PERSONA, stripMarkdown } from "./narrate.js";
+import { PERSONA, puraVidaTag, stripMarkdown } from "./narrate.js";
 import type { Opinion } from "./opinion-types.js";
 import type { GatanasMemory } from "./memory.js";
 
@@ -79,9 +79,9 @@ export async function ruminate(voice: Voice | null, input: RuminationInput): Pro
       { temperature: 1.0, maxTokens: 200 },
     );
     const line = stripMarkdown(reply.content.trim());
-    const quote = line.startsWith(CONFESSION_PREFIX)
-      ? line
-      : `${CONFESSION_PREFIX} ${line}`;
+    const quote = puraVidaTag(
+      line.startsWith(CONFESSION_PREFIX) ? line : `${CONFESSION_PREFIX} ${line}`,
+    );
     if (quote.length < CONFESSION_PREFIX.length + 10) throw new Error("empty rumination");
     return { quote, ts: input.nowIso, tokens: reply.tokens, cost: reply.cost };
   } catch {

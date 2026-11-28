@@ -12,15 +12,18 @@
  */
 import { freshnessWindowSec, type GatanasConfig } from "./config.js";
 import { collectLocalPrey, realDeps } from "./collect.js";
-import { chooseGift, judgeHeuristic } from "./diet.js";
+import { chooseGift, judgeHeuristic, judgeWithJev } from "./diet.js";
 import { fallbackNarration, narrateGift } from "./narrate.js";
 import type { Voice } from "./habitat.js";
+import type { Judge } from "./typesafe.js";
 import type { Memory } from "./memory.js";
 import { type Gift, type Prey, type PatrolResult } from "./prey.js";
 import type { Wallet } from "./wallet.js";
 
 export interface HuntDeps {
   voice: Voice | null;
+  /** El juez System One (Jev): opina solo cuando el reflejo duda. */
+  judge?: Judge | null;
   memory: Memory;
   wallet: Wallet;
   nowIso: () => string;
@@ -95,13 +98,28 @@ export class HuntEngine {
       if (!wallet.canSpend().ok) break;
       if (state.giftedKeys[prey.key] === nowIso.slice(0, 10)) continue; // ya se lo trajo hoy
 
-      const verdict = chooseGift(
-        { prey, liveServices: 1, livesRemaining: state.livesRemaining },
-        judgeHeuristic({ prey, liveServices: 1, livesRemaining: state.livesRemaining }),
-      );
+      const input = { prey, liveServices: 1, livesRemaining: state.livesRemaining };
+      const heuristic = judgeHeuristic(input);
+      let verdict = chooseGift(input, heuristic);
 
-      // Una hoja de árbol no se repite: ya quedó claro que el Sprite está bien.
+      // Una hoja de árbol no se repite: ya quedó claro que el Sprite está
+      // bien. Antes de consultar al juez: hoja repetida ni eso.
       if (verdict.kind === "leaf" && state.giftedKeys[prey.key]) continue;
+
+      // Sistema Uno: si el reflejo no supo (null) o desconfía (<0.9), Jev
+      // opina en una pasada (Choice + Noul + Score en una request). Su
+      // veredicto pasa por chooseGift como cualquier otro: rechazos y vidas
+      // siguen mandando. Si el juez no responde, manda el reflejo puro.
+      if (!heuristic || heuristic.confidence < 0.9) {
+        const judged = await judgeWithJev(this.deps.judge, input);
+        if (judged) {
+          verdict = chooseGift(input, judged.verdict);
+          tokens += judged.tokens;
+          usd += judged.cost;
+          wallet.charge(judged.cost, judged.tokens);
+          this.deps.log?.(`jev: ${prey.title} → ${verdict.kind} (${judged.verdict.reason})`);
+        }
+      }
 
       let narration = "";
       let advice = verdict.practical;

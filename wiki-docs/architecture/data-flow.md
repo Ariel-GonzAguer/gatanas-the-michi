@@ -43,6 +43,11 @@ Steps:
    the same gift isn't repeated on the same day.
 6. Every narrated gift charges the wallet with the real cost OpenRouter
    reported (`usage.cost`), so the caps see the true spend.
+7. When the round actually ran, the `Scheduler` files the watch: one line to
+   `journal.txt` next to the acta — "night 48 — 2 findings in the dark,
+   0 brought home. the leaf remains superior." A journal failure is logged
+   and never tumbles the hunt. `GET /api/journal` reads the file back; the
+   lair's paperwork section shows the last watch.
 
 ## 2. Conversation flow
 

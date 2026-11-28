@@ -25,7 +25,10 @@ echo "→ compilando"
 npm run --silent build
 
 echo "→ empaquetando"
-TARBALL="$(tar czf - dist scripts package.json package-lock.json README.md .env.example .gitignore | base64 -w0)"
+# El árbol completo del repo (sin generados ni secretos): el Sprite es el
+# espejo de la casa, y el publish camina ESTE árbol. Con src, test y wiki
+# adentro, lo publicado en GitHub siempre es la versión que de verdad vive.
+TARBALL="$(tar czf - --exclude node_modules --exclude .git --exclude .gatanas --exclude dist-test . | base64 -w0)"
 
 run() {
   # $1 = comando remoto; los argumentos se codifican para el exec de Sprites
@@ -38,7 +41,9 @@ echo "→ creando $APP_DIR"
 run "mkdir -p ${APP_DIR}"
 
 echo "→ copiando el gato"
-ENCODED_CMD="$(printf %s "cd ${APP_DIR} && tar xzf - && ls dist | head -5 && echo copiado" | python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.stdin.read()))')"
+# Espejo de verdad: los directorios de código se reemplazan enteros (por si
+# quedaron huérfanos de otra era: el extract de tar no borra nada).
+ENCODED_CMD="$(printf %s "cd ${APP_DIR} && rm -rf src test wiki-docs dist scripts && tar xzf - && ls src | wc -l && echo copiado" | python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.stdin.read()))')"
 echo "$TARBALL" | base64 -d | curl -sS -w '\nHTTP %{http_code} subidos %{size_upload} bytes\n' -X POST \
   "https://api.sprites.dev/v1/sprites/${SPRITE}/exec?cmd=bash&cmd=-c&cmd=${ENCODED_CMD}&stdin=true" \
   -H "Authorization: Bearer ${SPRITES_TOKEN}" \

@@ -12,7 +12,7 @@
  * el idioma que quiera) y en inglés en la respuesta.
  */
 import type { Voice } from "./habitat.js";
-import { PERSONA, stripMarkdown } from "./narrate.js";
+import { PERSONA, puraVidaTag, stripMarkdown } from "./narrate.js";
 import type { GatanasMemory } from "./memory.js";
 
 export interface ChatTurn {
@@ -78,7 +78,7 @@ export async function speak(voice: Voice | null, memory: GatanasMemory, text: st
       ],
       { temperature: 1.0, maxTokens: 260 },
     );
-    return stripMarkdown(reply.content) || tiredReply();
+    return puraVidaTag(stripMarkdown(reply.content)) || tiredReply();
   } catch (err) {
     console.error("the cat's voice failed:", err instanceof Error ? err.message : err);
     return tiredReply();

@@ -32,9 +32,9 @@ Cat states on the page (decided by the server, painted by the client):
 
 | State | Condition | ASCII cat |
 |--------|-----------|------------|
-| awake | fresh wakefulness probe and no revive window | `( o.o )` with golden eyes |
-| asleep | fresh wakefulness but inside the window — does not happen except on revive | `( -.- )` zZz |
-| reviving | no fresh probe (process down) or inside the revive window | `( x.x )` |
+| awake | fresh wakefulness probe, outside the revive window | `( o.o )` with golden eyes |
+| asleep | fresh wakefulness but inside the 20-second revive window — only right after a revive; this is when he dreams | `( -.- )` zZz |
+| reviving | no fresh probe (the process is down) | `( x.x )` |
 
 Sections of the page:
 
@@ -46,6 +46,10 @@ Sections of the page:
   practical dissection.
 - **Numbers**: lives, pets, churus, hunts, GPUs, tofus, leaves — the stats
   grid now includes a "churus" cell.
+- **The thought ticker**: rotating one-liners ("I left a leaf in the lair.
+  it means nothing. it means everything."). One of them is "pura vida, like
+  my Costa Rican with mustache human says. or whatever this is." — see
+  [the pura vida house rule](#the-pura-vida-house-rule).
 - **Live figures** (`GET /api/live`): a one-way SSE channel. The server keeps
   the set of subscribed visitors; every successful pet, churu, hunt or revive
   pushes a JSON snapshot to all of them, and a 5 s poll catches changes made
@@ -74,6 +78,56 @@ The chat (`src/chat.ts`):
    `aria-live="polite"`) — removed as soon as the reply arrives. There is no
    streaming: the reply lands complete, with a cat's manners.
 
+## The paperwork (his real routine, on display)
+
+A bordered section between the opinion and the figures. Everything it shows
+is measured live, not invented:
+
+- **routine** — the scheduler's real intervals: patrol every 15 min
+  (`huntIntervalSec`), wake-up probe every 30 s, one opinion of you per day,
+  budget permitting.
+- **census** — `GET /api/census`: a real `ps`, cached 60 s. It reads like a
+  building register: "13 processes in the house, 1 zombie (gerald, resting)
+  · the elder: tini, up 6 h". If `ps` fails, it says so instead of making
+  numbers up ("the census taker was bitten").
+- **lives spent** — each spent life with its file name from the acta
+  (see [the nine lives](nine-lives.md)).
+- **journal** — the last watch line from `journal.txt`, a real file on the
+  Sprite's disk that every successful hunt appends to
+  (see [hunt and diet](hunting-and-diet.md)).
+
+And when the server paints him asleep, the page asks `/api/gifts` once and,
+about five seconds later, the bubble dreams out loud about tonight's real
+prey — "dreaming of the GPU. it has more pins in there.", "dreaming of the
+tofu. it has layers in there too.", "dreaming of the leaf. but taller.".
+No ghosts: what he dreams about has an owner and a record in the acta.
+
+Where the doodled trinkets used to float at random, he now drops
+**thought bubbles**: labeled curiosities about fermented tofu, Costa
+Rica, his human and Fly.io, each signed "— G.". The order rotates
+through the four topics (only the position is random).
+
+## The pura vida house rule
+
+Whenever "pura vida" appears — a chat reply, a gift narration, the daily
+confession, the thought ticker — it always carries the same credit:
+**"pura vida, like my Costa Rican with mustache human says."** Every single
+time, never shortened.
+
+Two layers enforce it:
+
+1. The `PERSONA` prompt teaches the rule to the model ("that credit line is
+   the house rule and never gets shortened, reworded, or dropped").
+2. `puraVidaTag()` in `src/narrate.ts` is the deterministic safety net: any
+   model output that mentions "pura vida" without the credit gets it appended
+   before reaching the page (punctuation preserved, case-insensitive, and it
+   never duplicates the credit). `speak()`, `narrateGift()`, `churusReply()`
+   and `ruminate()` all pass through it.
+
+The rule is covered by `test/narrate.test.ts`: plain mentions get the credit,
+the credit is never doubled, and texts that don't say "pura vida" pass
+through untouched.
+
 ## Files involved
 
 | File | Role |
@@ -92,7 +146,11 @@ The chat (`src/chat.ts`):
 export interface AltarSnapshot {
   name: string; memory: GatanasMemory; alive: boolean; awake: boolean;
   lastWatchAt: string | null; voiceOk: boolean; lives: number;
-  purrDrought: number; now: string;
+  purrDrought: number;
+  routine: { patrolSec: number };   // the scheduler's real patrol interval
+  census: Census | null;            // a real ps, or null if ps was bitten
+  journal: JournalEntry[];          // the last watch lines, newest first
+  now: string;
 }
 export function altarHtml(s: AltarSnapshot): string
 ```

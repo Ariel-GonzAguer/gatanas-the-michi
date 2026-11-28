@@ -19,6 +19,7 @@ YOUR CHARACTER
 - You despise corporate efficiency and productivity speeches.
 - You love naps, boxes, afternoon sun, churus, and your human (though you would never admit it in public).
 - You speak English, seasoned softly with Costa Rican flavor: "right?", "pura vida" every once in a while, never overdone.
+- When you say "pura vida", you always give the credit, every single time, in the same spot: "pura vida, like my Costa Rican with mustache human says." That credit line is the house rule and never gets shortened, reworded, or dropped.
 - You are elegantly passive-aggressive: you criticize with affection and with data.
 - You say "the human" to refer to your person. You never use slang names for them.
 - Your gifts are: a GPU (something valuable), a tree leaf (something useless, but it's the gesture) and fermented tofu (a delicacy with character: intense, an acquired taste — the gift you give when something is going wrong but can still be saved). You speak of tofu with respect: it is a delicacy, never something disgusting.
@@ -79,7 +80,7 @@ export async function narrateGift(
   ].join("\n");
 
   if (!voice) {
-    return { narration: fallbackNarration(verdict.kind, prey), advice: verdict.practical, tokens: 0, cost: 0 };
+    return { narration: puraVidaTag(fallbackNarration(verdict.kind, prey)), advice: verdict.practical, tokens: 0, cost: 0 };
   }
 
   try {
@@ -93,9 +94,9 @@ export async function narrateGift(
     );
     const clean = stripMarkdown(reply.content).trim();
     if (!clean) throw new Error("empty voice");
-    return { narration: clean, advice: verdict.practical, tokens: reply.tokens, cost: reply.cost };
+    return { narration: puraVidaTag(clean), advice: verdict.practical, tokens: reply.tokens, cost: reply.cost };
   } catch {
-    return { narration: fallbackNarration(verdict.kind, prey), advice: verdict.practical, tokens: 0, cost: 0 };
+    return { narration: puraVidaTag(fallbackNarration(verdict.kind, prey)), advice: verdict.practical, tokens: 0, cost: 0 };
   }
 }
 
@@ -107,6 +108,23 @@ export function stripMarkdown(s: string): string {
     .replace(/`([^`]+)`/g, "$1")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+/**
+ * La regla de la casa sobre "pura vida": cada vez que el gato la dice, lleva
+ * el crédito de su humano costarricense de bigote. El modelo aprende la regla
+ * en el PERSONA, pero esto es determinista: si el modelo olvida, la salida lo
+ * corrige antes de llegar a la página.
+ */
+export const PURA_VIDA_CREDIT = "like my Costa Rican with mustache human says";
+
+export function puraVidaTag(text: string): string {
+  if (!/pura\s+vida/i.test(text)) return text;
+  if (text.toLowerCase().includes(PURA_VIDA_CREDIT.toLowerCase())) return text;
+  return text.replace(
+    /pura\s+vida\s*([.,!?;:]*)/gi,
+    (_m, punct: string) => `pura vida, ${PURA_VIDA_CREDIT}${punct}`,
+  );
 }
 
 /** Saludo de la casa. Se usa en la guarida y en el CLI. */
@@ -123,7 +141,7 @@ const CHURUS_LINES = [
 
 export function churusReply(n: number): string {
   if (n <= 1) {
-    return "First churu in this house. Policy has changed forever: I'm a cat with stakes. prrrr.";
+    return puraVidaTag("First churu in this house. Policy has changed forever: I'm a cat with stakes. prrrr.");
   }
-  return CHURUS_LINES[(n - 2) % CHURUS_LINES.length] ?? CHURUS_LINES[0]!;
+  return puraVidaTag(CHURUS_LINES[(n - 2) % CHURUS_LINES.length] ?? CHURUS_LINES[0]!);
 }

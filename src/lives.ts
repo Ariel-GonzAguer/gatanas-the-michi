@@ -13,6 +13,27 @@ import type { GatanasConfig } from "./config.js";
 import type { Checkpoint, SpritesApi } from "./habitat.js";
 import type { CheckpointRef, LifeEvent, Memory } from "./memory.js";
 
+/**
+ * Los nombres con que el acta archiva cada incidente. El gato los elige de
+ * esta lista por orden de turno: no hay vidas anónimas en esta casa.
+ */
+export const LIFE_NAMES = [
+  "the leaf incident",
+  "the churus flood",
+  "the great nap",
+  "the port that knocked",
+  "the tab hoarding",
+  "the tofu defense",
+  "the wifi that lied",
+  "the curfew",
+  "the hairball of state",
+] as const;
+
+/** El nombre del siguiente incidente, según cuántos ya van. */
+export function nextLifeName(previousEvents: number): string {
+  return LIFE_NAMES[previousEvents % LIFE_NAMES.length]!;
+}
+
 export interface LifeState {
   livesRemaining: number;
   lives: number;
@@ -86,6 +107,7 @@ export class NineLives {
       reason,
       checkpointIds: [target],
       kills: m.gifts.length,
+      name: nextLifeName(m.lifeEvents.length),
     };
 
     // Todo lo que hay que sobrevivir al rebobinado se guarda primero.
@@ -126,6 +148,7 @@ export class NineLives {
       at: new Date().toISOString(),
       reason,
       kills: m.gifts.length,
+      name: nextLifeName(m.lifeEvents.length),
     };
     await this.memory.update((mm) => {
       mm.livesRemaining = Math.max(0, mm.livesRemaining - 1);
@@ -142,6 +165,7 @@ export class NineLives {
       at: new Date().toISOString(),
       reason,
       kills: this.memory.state.gifts.length,
+      name: nextLifeName(this.memory.state.lifeEvents.length),
     };
     await this.memory.update((mm) => {
       mm.livesRemaining = this.cfg.lives;
@@ -152,15 +176,16 @@ export class NineLives {
 
   /** Narrativa del altar. */
   static narrative(e: LifeEvent): string {
+    const filed = e.name ? ` It is filed as "${e.name}".` : "";
     switch (e.kind) {
       case "born":
         return `Life ${e.id.slice(0, 6)}: Gatanás took a checkpoint. This is where it remembers being whole.`;
       case "sacrificed":
-        return `Gatanás knocked something off the table (${e.reason}). It closed its eyes. One life fewer.`;
+        return `Gatanás knocked something off the table (${e.reason}). It closed its eyes. One life fewer.${filed}`;
       case "restored":
-        return `Gatanás came back from ${e.id.slice(0, 6)}: ${e.reason}. It won't confirm it enjoyed it.`;
+        return `Gatanás came back from ${e.id.slice(0, 6)}: ${e.reason}. It won't confirm it enjoyed it.${filed}`;
       case "reincarnated":
-        return `Nine brand-new lives again. ${e.reason}`;
+        return `Nine brand-new lives again. ${e.reason}${filed}`;
     }
   }
 }

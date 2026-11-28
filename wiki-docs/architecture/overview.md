@@ -23,7 +23,7 @@ Full inventory of the source code in `src/`.
 | `main` | `src/main.ts` | Process entry point: assembles the runtime, opens port 8080, starts the pulse, and handles SIGTERM/SIGINT. |
 | `altar-server` | `src/altar-server.ts` | Stock HTTP server: the lair, the JSON API, rate limiters, and security headers. |
 | `altar` | `src/altar.ts` | The lair's single page (legacy naming): HTML+CSS+JS inline, no external dependencies. |
-| `scheduler` | `src/scheduler.ts` | The pulse: hunt rounds every `huntIntervalSec`, wake probes every 30 s, daily rumination, revive windows. |
+| `scheduler` | `src/scheduler.ts` | The pulse: hunt rounds every `huntIntervalSec`, wake probes every 30 s, daily rumination, revive windows, and the journal line after each hunt. |
 | `hunt` | `src/hunt.ts` | The hunting engine (`HuntEngine`): orchestrates collection, diet, narration, and the lair. |
 | `collect` | `src/collect.ts` | Collects prey from the system itself: disk, `/tmp`, zombie processes, logs with fresh errors. |
 | `diet` | `src/diet.ts` | Heuristic that classifies each find as GPU, tree leaf, or fermented tofu. |
@@ -34,9 +34,11 @@ Full inventory of the source code in `src/`.
 | `opinion-types` | `src/opinion-types.ts` | Opinion types, split out to break circular dependencies. |
 | `lives` | `src/lives.ts` | `NineLives`: Sprite checkpoints as lives, restoration, and rebirth. |
 | `memory` | `src/memory.ts` | The acta (the cat's persistent record): JSON with atomic writes (tmp + rename). |
+| `journal` | `src/journal.ts` | The night watch: one real line per successful hunt appended to `journal.txt` next to the acta; `GET /api/journal` reads it back. |
+| `census` | `src/census.ts` | The process census from a real `ps`: total, zombies ("gerald, resting"), the elder. Cached 60 s, injectable for tests. |
 | `wallet` | `src/wallet.ts` | The wallet: real spend in USD against the OpenRouter key's cap. |
 | `config` | `src/config.ts` | Environment-variable configuration with sensible defaults. |
-| `cli` | `src/cli.ts` | Terminal: `hunt`, `altar`/`guarida`, `lives`, `meow`, `churus`, `revive` (alias `nahualada`). |
+| `cli` | `src/cli.ts` | Terminal: `hunt`, `lair` (aliases `altar`/`guarida`), `lives`, `meow`, `churus`, `revive` (alias `nahualada`). |
 | `github-publish` | `src/github-publish.ts` | Publishes the repo itself through the GitHub API via the OAuth connector. |
 | `types` | `src/types.ts` | Re-exports of public types for external consumers and tests. |
 
@@ -62,7 +64,8 @@ Full inventory of the source code in `src/`.
 
 - `Voice` talks to the Sprites connector gateway, which attaches the
   OpenRouter API key according to the Sprite's identity. The process never
-  sees the key.
+  sees the key. The same gateway routes TypeSafe requests to Jev (the
+  System One judge in `src/typesafe.ts`) under its own connector.
 - `SpritesApi` uses `SPRITES_TOKEN` (optional) for checkpoints, services,
   and exec: without the token, the cat hunts and chats but cannot die or
   revive.

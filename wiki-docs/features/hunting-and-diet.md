@@ -36,10 +36,29 @@ chooseGift ──→ adjustments for previous rejections and lives
         │
         ▼
 memory.addGift + giftedKeys[today] + memory.save
+        │
+        ▼
+Scheduler files the watch: one line to journal.txt
+("night N — F findings in the dark, G brought home. <quip>")
 ```
 
 Exact rules of the heuristic (`src/diet.ts`). The matched titles are the
 literal English strings emitted by `collect.ts`:
+
+**The System One layer** (`src/typesafe.ts`, added 2026-11-28). When the
+reflex doesn't know (unknown category) or trusts itself less than 0.9
+(the stopped-service-with-no-lives tofu sits at 0.6; common leaves at
+0.85), the cat asks the
+TypeSafe connector: **Jev**, a System One model that returns calibrated
+decisions instead of prose. One request, three questions evaluated in
+parallel about the same prey — a Choice (gpu / tofu / leaf with the
+thresholds above as criteria), a Noul (is it worth a gift at all? below
+0.3 → leaf) and a Score (danger 0–2; a leaf at ≥ 1.5 escalates to tofu).
+The answer goes through `chooseGift` like any verdict, so rejections and
+lives still rule, its token cost is charged to the wallet ($42 per Btok
+input, output free), and the versioned model ID is logged. If the judge
+is down or speaks nonsense, `null` and the reflex decides — the cat
+never misses a hunt because of a fallen judge.
 
 | Category | Condition | Gift | Confidence |
 |-----------|-----------|--------|-----------|
@@ -71,6 +90,7 @@ literal English strings emitted by `collect.ts`:
 | `src/diet.ts` | `judgeHeuristic(input)` and `chooseGift(input, heuristic)`, pure functions. |
 | `src/prey.ts` | The `Prey`/`Gift` types, `preyKey(category, host, title)`, labels and glyphs. |
 | `src/narrate.ts` | `narrateGift(voice, ctx)` and `fallbackNarration(kind, prey)`. |
+| `src/journal.ts` | `Journal.append` / `recent`: the night watch on disk; `journalLine()` builds the round's line with its rotating quip. |
 | `src/memory.ts` | `addGift`, `recordHunt`, the `giftedKeys` registry pruned to 30 days. |
 
 ## API / Public interface
@@ -100,7 +120,8 @@ Relevant environment variables: `GATANAS_HUNT_INTERVAL_SEC` (900),
 
 ## External dependencies
 
-- Sprites connector gateway → OpenRouter (narration for GPUs and tofus).
+- Sprites connector gateway → OpenRouter (narration for GPUs and tofus),
+  and → TypeSafe (Jev, the System One judge for doubtful verdicts).
   No npm dependencies.
 
 ## Limitations and considerations

@@ -12,6 +12,8 @@
  */
 import type { Prey } from "./prey.js";
 import type { GiftKind } from "./prey.js";
+import type { Judge } from "./typesafe.js";
+import { jevCost } from "./typesafe.js";
 
 export interface DietInput {
   prey: Prey;
@@ -126,4 +128,90 @@ export function chooseGift(input: DietInput, heuristic: DietVerdict | null): Die
     return { ...base, kind: "tofu", reason: `${base.reason} But I have no lives left to take care of it.` };
   }
   return base;
+}
+
+/**
+ * El Sistema Uno en acción: cuando el reflejo duda, Jev opina. UNA sola
+ * llamada con tres preguntas sobre la misma presa (regalo, valía y peligro),
+ * que se evalúan en paralelo. La respuesta la trata el gato como cualquier
+ * otro veredicto: `chooseGift` le aplica sus reglas de rechazos y vidas.
+ *
+ * Umbrales con criterio (la docs de TypeSafe lo pide):
+ *  - Noul < 0.3 → hoja: ni siquiera vale un regalo.
+ *  - Score ≥ 1.5 con hoja → tofu: peligro creciente merece atención humana.
+ *  - Un `choice` fuera de las tres opciones → null (jamás se confía a ciegas).
+ *
+ * Devuelve el veredicto más tokens/costo para la billetera, o null si el
+ * juez no respondió (y entonces manda el reflejo puro).
+ */
+export async function judgeWithJev(
+  judge: Judge | null | undefined,
+  input: DietInput,
+): Promise<{ verdict: DietVerdict; tokens: number; cost: number } | null> {
+  if (!judge) return null;
+  const { prey } = input;
+  const res = await judge.ask(
+    {
+      prey: {
+        title: prey.title,
+        category: prey.category,
+        evidence: prey.evidence.slice(0, 1500),
+        sightings: prey.sightings,
+      },
+      liveServices: input.liveServices,
+      livesRemaining: input.livesRemaining,
+    },
+    {
+      gift: {
+        type: "choice",
+        instructions:
+          "Which gift should the cat bring the human for this finding? Judge usefulness and urgency, not cuteness.",
+        criteria: {
+          gpu: "Genuinely valuable: a fallen or stopped service, a disk almost full (92%+), many repeated errors in a log, or a full litter box (/tmp). Worth fixing today.",
+          tofu: "Going wrong but still saveable: disk growing (80%+), a log fermenting with a few repeated errors, a zombie process several nights old. A problem worth attention soon.",
+          leaf: "Nothing worthy: healthy processes, disk with room, normal logs, a newborn zombie. The gesture is the gift.",
+        },
+      },
+      worth: {
+        type: "noul",
+        instructions: "Does `prey` represent something the human would actually want to know about today?",
+      },
+      danger: {
+        type: "score",
+        instructions: "How urgent is the problem in `prey`, judging by the evidence and the sightings?",
+        criteria: ["healthy: nothing to act on", "warning: growing or repeating, act soon", "critical: act today or the Sprite suffers"],
+      },
+    },
+  );
+  if (!res) return null;
+
+  const gift = res.answers.gift;
+  const worth = res.answers.worth;
+  const danger = res.answers.danger;
+  if (!gift || gift.type !== "choice") return null;
+  const kinds: GiftKind[] = ["gpu", "tofu", "leaf"];
+  if (!kinds.includes(gift.choice as GiftKind)) return null;
+  const picked = gift.choice as GiftKind;
+  const prob = gift.probabilities[picked] ?? gift.confidence;
+
+  const worthP = worth && worth.type === "noul" ? worth.noul : 1;
+  const dangerN = danger && danger.type === "score" ? danger.score : 0;
+  const kind: GiftKind = worthP < 0.3 ? "leaf" : picked === "leaf" && dangerN >= 1.5 ? "tofu" : picked;
+  const practical =
+    kind === "gpu"
+      ? "Find the root cause in the evidence and fix it today."
+      : kind === "tofu"
+        ? "Act on it before it grows."
+        : "Nothing to fix. The Sprite is fine.";
+
+  return {
+    verdict: {
+      kind,
+      confidence: prob,
+      reason: `My System One reflex fired: ${gift.choice} at p=${prob.toFixed(2)}, worth ${worthP.toFixed(2)}, danger ${dangerN}/2.`,
+      practical,
+    },
+    tokens: (res.usage?.input_tokens ?? 0) + (res.usage?.output_tokens ?? 0),
+    cost: jevCost(res),
+  };
 }

@@ -15,10 +15,12 @@ use `Cache-Control: no-store` and the same block of security headers.
 | Method | Route | Handler | Description |
 |--------|------|---------|-------------|
 | GET | `/` (aliases `/altar` and `/guarida`) | the lair page | Full HTML with opinion, gifts, figures, and chat. |
-| GET | `/robots.txt` | plain text | `Disallow: /api/` for every user-agent. |
+| GET | `/robots.txt` | plain text | His door policy, in his voice: `Disallow: /api/` and `Disallow: /tofu` ("the tofu is aging. leave it be."). |
 | GET | `/api/status` | JSON | State: alive, awake, lives, purrs, churus, hunts, gifts, wallet, opinion. |
 | GET | `/api/gifts` | JSON | The 50 most recent gifts in the lair. |
-| GET | `/api/lives` | JSON | `NineLives` state: lives remaining, checkpoints, events. |
+| GET | `/api/lives` | JSON | `NineLives` state: lives remaining, checkpoints, events (each spent life carries its file name). |
+| GET | `/api/census` | JSON | The real process census from `ps`: `total`, `zombies` ("gerald, resting"), the `elder` (longest uptime). Cached 60 s. |
+| GET | `/api/journal` | JSON | The night journal: `{ entries: [{at, line}] }`, newest first — one real line per successful hunt, read from `journal.txt` on disk. |
 | POST | `/api/chat` | JSON | Talk to the cat. Body: `{"message": "..."}` (max. 1200 chars after trimming). |
 | POST | `/api/purr` | JSON | Pet the cat: increments the persistent counter. |
 | POST | `/api/churus` | JSON | Give the cat a churu: increments the persistent counter and answers with the deterministic `churusReply()` from `src/narrate.ts`. |
@@ -35,14 +37,21 @@ HTML-escaped dynamic output. While the model generates, the chat thread
 about what to meow back…". No streaming: the reply arrives complete, with
 a cat's manners.
 
+Every response — HTML, JSON, robots, errors — pays the cat tax: an
+`X-Cat-Tax` header with one of eight fixed quips ("prrrr", "no refunds",
+"the tofu is aging", "miau, with intent", …). Static, decorative, and
+non-negotiable. `HEAD` requests are routed exactly like `GET` (the runtime
+drops the body), so link checkers and `curl -I` see the same lair.
+
 ### Errors
 
 | Status | When | Body |
 |--------|--------|--------|
 | 400 | invalid JSON body in `/api/chat` | `{"reply": "That wasn't a valid meow."}` |
-| 429 | rate limit exceeded | `{"reply": "..."}` with the reason |
+| 429 | rate limit exceeded | `{"reply": "..."}` with the reason, plus a `Retry-After` header stating how long his nap lasts |
 | 500 | unhandled exception | `{"reply": "I choked on something. Try again. prrrr."}` |
-| 404 | unknown route | `{"reply": "Nothing here. Not even a box. meow."}` |
+| 404 | unknown page, browsed (GET, not under `/api/`) | his opinion in HTML: "this page does not exist. unlike the tofu, it cannot be aged into existing." |
+| 404 | unknown route under `/api/`, or a non-GET elsewhere | `{"reply": "Nothing here. Not even a box. miau."}` |
 
 ## 3. Rate limiters
 
@@ -55,6 +64,9 @@ a cat's manners.
 | `/api/churus` | 30 |
 | `/api/hunt` | 3 |
 | `/api/revive` | 3 |
+
+Exceeding any limit answers `429` with a deadpan JSON reason and a
+`Retry-After` header (45–60 s): the cat warns how long his nap lasts.
 
 The body of POST requests is read with a 64 KiB cap (`readBody`); exceeding
 it cuts the connection.

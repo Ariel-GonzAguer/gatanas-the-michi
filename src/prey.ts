@@ -105,13 +105,13 @@ export function giftGlyph(kind: GiftKind): string {
   switch (kind) {
     case "gpu":
       // Un dado verde con pines: una GPU de verdad.
-      return `<svg viewBox="0 0 40 40" class="glyph" aria-hidden="true"><rect x="6" y="10" width="28" height="20" rx="2" fill="#1c2a1c" stroke="#c9a227"/><rect x="11" y="15" width="10" height="10" fill="#c9a227" opacity=".55"/><rect x="24" y="15" width="6" height="10" fill="#8fb59a" opacity=".5"/><path d="M12 10V6M18 10V6M24 10V6M30 10V6M12 30v4M18 30v4M24 30v4M30 30v4" stroke="#c9a227" stroke-width="1.6"/></svg>`;
+      return `<svg viewBox="0 0 40 40" class="glyph" aria-hidden="true"><rect x="6" y="10" width="28" height="20" rx="2" fill="#f3e2c0" stroke="#a34a15"/><rect x="11" y="15" width="10" height="10" fill="#a34a15" opacity=".55"/><rect x="24" y="15" width="6" height="10" fill="#4e6e41" opacity=".5"/><path d="M12 10V6M18 10V6M24 10V6M30 10V6M12 30v4M18 30v4M24 30v4M30 30v4" stroke="#a34a15" stroke-width="1.6"/></svg>`;
     case "leaf":
       // Una hoja seca con su nervadura.
-      return `<svg viewBox="0 0 40 40" class="glyph" aria-hidden="true"><path d="M30 8C16 8 8 16 8 30c0 1 1 2 2 2 14 0 22-8 22-22 0-1-1-2-2-2z" fill="#3b2c1e" stroke="#8a6b4a"/><path d="M10 32C16 24 22 18 30 10" stroke="#8a6b4a" stroke-width="1.4" fill="none"/></svg>`;
+      return `<svg viewBox="0 0 40 40" class="glyph" aria-hidden="true"><path d="M30 8C16 8 8 16 8 30c0 1 1 2 2 2 14 0 22-8 22-22 0-1-1-2-2-2z" fill="#e2c28c" stroke="#7a5b33"/><path d="M10 32C16 24 22 18 30 10" stroke="#7a5b33" stroke-width="1.4" fill="none"/></svg>`;
     case "tofu":
       // Un cubo de tofu con su moho.
-      return `<svg viewBox="0 0 40 40" class="glyph" aria-hidden="true"><path d="M8 16l12-7 12 7v12l-12 7-12-7z" fill="#dfe8d8" opacity=".85"/><path d="M8 16l12 7 12-7M20 23v12" stroke="#8fb59a" stroke-width="1.2" fill="none"/><circle cx="15" cy="19" r="2" fill="#6f8f76"/><circle cx="25" cy="21" r="1.6" fill="#6f8f76"/></svg>`;
+      return `<svg viewBox="0 0 40 40" class="glyph" aria-hidden="true"><path d="M8 16l12-7 12 7v12l-12 7-12-7z" fill="#ffffff" opacity=".9"/><path d="M8 16l12 7 12-7M20 23v12" stroke="#4e6e41" stroke-width="1.2" fill="none"/><circle cx="15" cy="19" r="2" fill="#4e6e41"/><circle cx="25" cy="21" r="1.6" fill="#4e6e41"/></svg>`;
   }
 }
 

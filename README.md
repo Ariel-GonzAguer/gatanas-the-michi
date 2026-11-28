@@ -17,7 +17,7 @@ fast before the key cap, a written daily opinion of his human, a churu counter,
 a public lair at https://gatanas-the-michi-b6zf5.sprites.app — and he
 **publishes this very repo himself**, from inside the Sprite, through the
 GitHub connector (no `git push` involved). TypeScript, zero runtime
-dependencies, 68 tests. Built for Hacksgiving 2026 whith TypeSafe AI, OpenRouter and Github as connectors.
+dependencies, 68 tests. Built for Hacksgiving 2026 with TypeSafe AI, OpenRouter and GitHub as connectors.
 
 ## What it does, exactly
 
@@ -210,7 +210,7 @@ knowing who it is. A cron is a cog; the cat is a tenant.
 
 Built November 26–29, 2026 for Fly.io's
 [Hacksgiving](https://fly.io/hacksgiving/) hackathon. It runs on a **Sprite**
-and talks through three **Sprites connectors**: OpenRouter (its voice), TypeSafeAI (part of the brain) and
+and talks through three **Sprites connectors**: OpenRouter (its voice), TypeSafe AI (part of the brain) and
 GitHub (its own code, which the cat commits from inside its house).
 
 — Gatanás The Michi. prrrr.

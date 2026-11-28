@@ -37,6 +37,10 @@ export interface GatanasConfig {
   gatewayBase: string;
   /** Conexión de OpenRouter en el gateway. */
   openrouterConnection: string;
+  /** Conexión de TypeSafe en el gateway: el juez System One (Jev). */
+  typesafeConnection: string;
+  /** Modelo System One que desempata cuando el reflejo duda. */
+  judgeModel: string;
   /** Modelos por tarea: barato para cazar, un poco mejor para charlar. */
   models: Record<ModelTask, string>;
   /** Cadena de reserva para el chat: free primero, pagado al final. */
@@ -73,6 +77,8 @@ export function loadConfig(overrides: Partial<GatanasConfig> = {}): GatanasConfi
     spriteBaseUrl: env("SPRITES_BASE_URL", "https://api.sprites.dev"),
     gatewayBase: env("SPRITES_GATEWAY", "https://api.sprites.dev/v1/gateway"),
     openrouterConnection: env("OPENROUTER_CONNECTION", "BQCIyKoHE5fYfVaZy5gDbg"),
+    typesafeConnection: env("TYPESAFE_CONNECTION", "9MEZ7sLSjXnSHtx2ASuMcA"),
+    judgeModel: env("GATANAS_MODEL_JUDGE", "jev-latest"),
     models: {
       diet: env("GATANAS_MODEL_DIET", "z-ai/glm-5.3-flash"),
       meow: env("GATANAS_MODEL_MEOW", "z-ai/glm-5.3-flash"),

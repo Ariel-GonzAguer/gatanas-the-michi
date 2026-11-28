@@ -24,6 +24,8 @@ export interface LifeEvent {
   /** Estado del gato en ese momento, para narrarlo en el altar. */
   kills?: number;
   gift?: string;
+  /** El nombre con que el acta archiva el incidente ("the leaf incident"). */
+  name?: string;
 }
 
 /** Los checkpoints que el gato tomó, para poder restaurarlos. */

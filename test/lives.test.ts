@@ -11,7 +11,7 @@ import { promises as fs } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { loadConfig } from "../src/config.js";
-import { fakeSpritesApi, NineLives } from "../src/lives.js";
+import { fakeSpritesApi, LIFE_NAMES, NineLives } from "../src/lives.js";
 import { Memory } from "../src/memory.js";
 
 async function fresh(): Promise<{ memory: Memory; lives: NineLives }> {
@@ -88,4 +88,22 @@ test("reincarnating gives back the nine lives and does not erase the gifts", asy
   assert.equal(lives.state.livesRemaining, 9);
   assert.equal(memory.state.gifts.length, 1);
   assert.match(NineLives.narrative(ev), /Nine brand-new lives/);
+});
+
+test("every spent life gets a file name, in order, and the acta keeps it", async () => {
+  const { lives, memory } = await fresh();
+  // El acta nace con su evento "born": la rotación arranca desde ahí.
+  const base = memory.state.lifeEvents.length;
+  const e1 = await lives.loseLife("knocked the mug");
+  assert.ok(e1?.name, "la vida no puede gastarse en anonimo");
+  assert.equal(e1.name, LIFE_NAMES[base % LIFE_NAMES.length]);
+  const e2 = await lives.loseLife("did it again");
+  assert.equal(e2?.name, LIFE_NAMES[(base + 1) % LIFE_NAMES.length]);
+  // La narrativa lo archiva, para /api/revive y quien lea el acta.
+  assert.match(NineLives.narrative(e2!), /filed as/);
+  // El renacimiento también lleva nombre de expediente.
+  const e3 = await lives.reincarnate("refilled the litter");
+  assert.equal(e3.name, LIFE_NAMES[(base + 2) % LIFE_NAMES.length]);
+  // Los tres nuevos llevan nombre; el "born" fundacional no lo necesita.
+  assert.equal(memory.state.lifeEvents.filter((e) => e.name).length, 3);
 });

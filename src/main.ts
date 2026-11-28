@@ -9,12 +9,15 @@
  */
 import path from "node:path";
 import { createServer } from "./altar-server.js";
+import { realCensus } from "./census.js";
 import { loadConfig } from "./config.js";
 import { SpritesApi, Voice } from "./habitat.js";
 import { HuntEngine } from "./hunt.js";
+import { Journal } from "./journal.js";
 import { NineLives } from "./lives.js";
 import { Memory } from "./memory.js";
 import { Scheduler } from "./scheduler.js";
+import { Judge } from "./typesafe.js";
 import { Wallet } from "./wallet.js";
 
 export function log(msg: string): void {
@@ -30,6 +33,8 @@ async function main(): Promise<void> {
   log(`acta at ${memory.path} · ${memory.state.gifts.length} gifts · ${memory.state.livesRemaining} lives`);
 
   const voice = new Voice(cfg.gatewayBase, cfg.openrouterConnection, cfg.models, cfg.modelTimeoutMs, cfg.chatModelFallbacks);
+  const judge = new Judge(cfg.gatewayBase, cfg.typesafeConnection, cfg.judgeModel, cfg.modelTimeoutMs, log);
+  log(`the System One judge is wired: ${cfg.judgeModel} via the gateway (it only speaks when the reflex doubts).`);
   const api = new SpritesApi(cfg.spriteBaseUrl, token, cfg.spriteName);
   const wallet = new Wallet(cfg, memory);
   const lives = new NineLives(cfg, memory, api);
@@ -43,11 +48,15 @@ async function main(): Promise<void> {
 
   const hunt = new HuntEngine(cfg, {
     voice: reachable ? voice : null,
+    judge,
     memory,
     wallet,
     nowIso: () => new Date().toISOString(),
     log,
   });
+
+  // El diario de guardia: un archivo real junto al acta.
+  const journal = new Journal(path.join(cfg.home, "journal.txt"), () => new Date().toISOString());
 
   const scheduler = new Scheduler({
     cfg,
@@ -55,6 +64,7 @@ async function main(): Promise<void> {
     voice: reachable ? voice : null,
     wallet,
     hunt,
+    journal,
     now: () => Date.now(),
     nowIso: () => new Date().toISOString(),
   });
@@ -67,6 +77,8 @@ async function main(): Promise<void> {
     scheduler,
     lives,
     huntAvailable: async () => true,
+    journal,
+    census: realCensus,
     nowIso: () => new Date().toISOString(),
   });
 

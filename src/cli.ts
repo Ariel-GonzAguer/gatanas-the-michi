@@ -18,6 +18,7 @@ import { NineLives } from "./lives.js";
 import { Memory } from "./memory.js";
 import { SpritesApi, Voice } from "./habitat.js";
 import { HuntEngine } from "./hunt.js";
+import { Judge } from "./typesafe.js";
 import { speak } from "./chat.js";
 import { churusReply } from "./narrate.js";
 import { Wallet } from "./wallet.js";
@@ -67,6 +68,7 @@ async function main(): Promise<void> {
     case "hunt": {
       const engine = new HuntEngine(cfg, {
         voice: (await voice.reachable()) ? voice : null,
+        judge: new Judge(cfg.gatewayBase, cfg.typesafeConnection, cfg.judgeModel, cfg.modelTimeoutMs, out),
         memory,
         wallet,
         nowIso: () => new Date().toISOString(),
@@ -100,6 +102,7 @@ async function main(): Promise<void> {
       out(ev ? NineLives.narrative(ev) : "I have no lives left. miau.");
       return;
     }
+    case "lair":
     case "altar":
     case "guarida":
     default: {

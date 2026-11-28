@@ -11,6 +11,8 @@
  */
 import type { GatanasConfig } from "./config.js";
 import type { HuntEngine } from "./hunt.js";
+import type { Journal } from "./journal.js";
+import { journalLine } from "./journal.js";
 import type { Memory } from "./memory.js";
 import { ruminate, shouldRuminate } from "./opinion.js";
 import type { Voice } from "./habitat.js";
@@ -26,6 +28,8 @@ export interface SchedulerDeps {
   voice: Voice | null;
   wallet: Wallet;
   hunt: HuntEngine;
+  /** El diario de guardia: si existe, cada cacería asienta su línea. */
+  journal?: Journal;
   now: () => number;
   nowIso: () => string;
 }
@@ -100,7 +104,18 @@ export class Scheduler {
       log("I'm in a nahualada: no hunting, no talking, barely existing. Try again in a while.");
       return null;
     }
-    return this.d.hunt.hunt(source);
+    const out = await this.d.hunt.hunt(source);
+    if (out && out.ran && this.d.journal) {
+      const m = this.d.memory.state;
+      try {
+        await this.d.journal.append(journalLine(m.hunts, out.found, out.gifts.length));
+        log("diario: la guardia quedó asentada.");
+      } catch (err) {
+        // El diario no puede tumbar la cacería; se queja y sigue.
+        log(`diario: no se pudo escribir (${(err as Error).message}).`);
+      }
+    }
+    return out;
   }
 
   async maybeRuminate(): Promise<void> {

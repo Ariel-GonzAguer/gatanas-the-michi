@@ -37,8 +37,16 @@ spendLife(reason)
 - `reincarnate(reason)` gives back the full `cfg.lives` lives without wiping
   the lair's gifts.
 - After a recent restoration, the `Scheduler` enters a "reviving" window
-  (20 s) in which it neither hunts nor converses, and the lair draws the cat
-  in a trance.
+  (20 s) in which it neither hunts nor converses. The lair paints the cat
+  asleep — `( -.- )` zZz — and the bubble dreams about tonight's real prey
+  (see [the lair and chat](the-lair-and-chat.md)). The trance cat `( x.x )`
+  is for a different thing: a failed wakefulness probe (process down).
+- No life is anonymous: every spent life is filed with a name. The rotation
+  lives in `LIFE_NAMES` ("the leaf incident", "the churus flood", "the great
+  nap", "the port that knocked", …) and `nextLifeName(previousEvents)` picks
+  by turn. The name rides on the `LifeEvent` (`name?`), `narrative()` closes
+  with `It is filed as "…"`, and the lair's paperwork section shows the last
+  three.
 
 ## Files involved
 
@@ -74,7 +82,8 @@ export function fakeSpritesApi(opts?: { fail?: boolean }): SpritesApi  // for te
 | `takeCheckpoint` | there is no key, or the control plane failed |
 
 `LifeState` exposed by `GET /api/lives`: `livesRemaining`, `lives`,
-`lastCheckpoint`, `events`.
+`lastCheckpoint`, `events` — each event carrying its file `name` when one
+was assigned.
 
 ## External dependencies
 
